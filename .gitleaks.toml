@@ -13,3 +13,9 @@ regexes = [
   '''ghp_(?:fake|test|secret)[A-Za-z0-9_]*''',
   '''AIza(?:Fake|SyFake)[A-Za-z0-9_-]*''',
 ]
+
+[[allowlists]]
+description = "Dummy base64url fixture in Android instrumentation test"
+condition = "AND"
+paths = ['''^android/test/OfflineProbe\.java$''']
+regexes = ['''abcdefghijklmnopqrstuvwxyz0123456789abcdefg''']
