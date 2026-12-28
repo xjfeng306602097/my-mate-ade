@@ -19,3 +19,9 @@ description = "Dummy base64url fixture in Android instrumentation test"
 condition = "AND"
 paths = ['''^android/test/OfflineProbe\.java$''']
 regexes = ['''abcdefghijklmnopqrstuvwxyz0123456789abcdefg''']
+
+[[allowlists]]
+description = "English status comment in agent matrix verifier (missing key -> unavailable/cataloged)"
+condition = "AND"
+paths = ['''^scripts/verify-agent-matrix\.mjs$''']
+regexes = ['''unavailable/cataloged''']
