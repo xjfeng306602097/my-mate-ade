@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>周末去哪里 · HTML 交互示例</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin:0; padding:clamp(12px,5vw,52px); background:#f6f4ef; color:#143737; font:16px/1.6 system-ui,sans-serif }
+  main { max-width:640px; margin:0 auto }
+  header { display:flex; justify-content:space-between; align-items:center; font-size:13px; letter-spacing:.04em }
+  h1 { font-size:clamp(26px,6vw,42px); line-height:1.25; margin:20px 0 8px }
+  p { margin:4px 0 20px; color:#446463 }
+  svg { width:100%; height:auto; display:block; border-radius:16px; background:#f5d5a7 }
+  .switch { display:flex; gap:6px; padding:4px; border-radius:14px; margin:18px 0; background:#e4e7df }
+  button { flex:1; min-height:46px; color:#36504f; background:transparent; font:inherit; font-weight:600; border:0; border-radius:11px; cursor:pointer }
+  button[aria-pressed=true] { background:#184b48; color:#fff }
+  button:focus-visible { outline:3px solid #bd5419; outline-offset:2px }
+  strong { font-size:20px }
+  #note { font-size:13px; border-top:1px solid #ccd4cb; padding-top:12px }
+</style>
+<main>
+  <header><b>MY MATE · 周末手记</b><span>离线示例</span></header>
+  <h1>周末去哪里？</h1>
+  <p>选一段时间，看看不同的山间景色。</p>
+  <svg viewBox="0 0 640 300" role="img" aria-label="层叠的群山、太阳与湖水">
+    <rect id="sky" width="640" height="300" fill="#f5d5a7"/>
+    <circle id="sun" cx="170" cy="103" r="47" fill="#fff4ca"/>
+    <path id="far" fill="#91afa0" d="M0 122 80 97 180 164 292 87 335 109 435 48 575 145 640 132V300H0Z"/>
+    <path id="near" fill="#376e66" d="M0 112 119 159 176 146 343 202 474 149 533 159 640 106V300H0Z"/>
+    <path id="lake" fill="#82c0b4" d="M0 207Q160 198 320 208T640 205V300H0Z"/>
+    <path stroke="#fff8d8" opacity=".82" stroke-linecap="round" stroke-width="3" d="M116 223h115m15 22h64m-169 16h86m154-37h99m-26 46h86"/>
+    <path fill="#143737" d="M0 200 105 250 300 300H0ZM640 175 565 230 385 300H640Z"/>
+  </svg>
+  <div class="switch" role="group" aria-label="选择时段">
+    <button aria-pressed="true">清晨</button>
+    <button aria-pressed="false">午后</button>
+    <button aria-pressed="false">黄昏</button>
+  </div>
+  <section aria-live="polite">
+    <strong id="route">沿湖慢走 · 2 公里</strong>
+    <p id="tip">从东岸木栈道出发，在湖边等第一缕阳光。</p>
+  </section>
+  <p id="note">静态预览中按钮不可用。请在桌面点「在浏览器打开」，或在手机点「全屏交互预览」。</p>
+</main>
+<script>
+  const plans = [
+    [170,103,"#f5d5a7","#91afa0","#376e66","#82c0b4","沿湖慢走 · 2 公里","从东岸木栈道出发，在湖边等第一缕阳光。"],
+    [303,60,"#bfe6f1","#87b7ac","#368377","#55b5c4","穿过松林 · 5 公里","沿林间小路爬上观景台，带上水和一份午餐。"],
+    [503,122,"#f6a079","#95728b","#4d506f","#be8793","山脊日落 · 3 公里","去西边的山脊看晚霞，天黑前沿原路返回。"]
+  ];
+  const byId = id => document.getElementById(id);
+  const buttons = document.querySelectorAll("button");
+  byId("note").textContent = "交互预览已开启。切换时段，插图和路线会一起更新。";
+  buttons.forEach((button,i) => button.onclick = () => {
+    const [x,y,sky,far,near,lake,route,tip] = plans[i];
+    byId("sun").setAttribute("cx",x);
+    byId("sun").setAttribute("cy",y);
+    for (const [id,color] of Object.entries({sky,far,near,lake})) byId(id).setAttribute("fill",color);
+    byId("route").textContent = route;
+    byId("tip").textContent = tip;
+    buttons.forEach(item => item.setAttribute("aria-pressed",String(button === item)));
+  });
+</script>
+</html>

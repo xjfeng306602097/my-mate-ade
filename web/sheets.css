@@ -1,0 +1,359 @@
+/* Paseo-inspired bottom sheets, sidebar pill controls, and project initial avatars */
+
+#modal[data-sheet="paseo"] {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  top: auto;
+  width: min(460px, 100vw);
+  max-width: 100vw;
+  max-height: 82dvh;
+  margin: 0 auto;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 22px 22px 0 0;
+  background: var(--surface, #fff);
+  color: var(--ink);
+  box-shadow: 0 -10px 40px #16182224;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  animation: paseo-sheet-up 0.18s cubic-bezier(0.2, 0.9, 0.2, 1);
+}
+
+#modal[data-sheet="paseo"]::backdrop {
+  background: rgba(15, 18, 28, 0.42);
+  backdrop-filter: blur(2px);
+}
+
+@keyframes paseo-sheet-up {
+  from { transform: translateY(28px); opacity: 0.7; }
+  to { transform: translateY(0); opacity: 1; }
+}
+
+@media (min-width: 681px) {
+  #modal[data-sheet="paseo"] {
+    position: fixed;
+    top: 50%;
+    bottom: auto;
+    transform: translateY(-50%);
+    width: min(400px, 92vw);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    box-shadow: 0 22px 60px #15182228;
+    animation: none;
+  }
+}
+
+.paseo-sheet {
+  padding: 10px 0 max(16px, env(safe-area-inset-bottom));
+}
+
+.ps-handle {
+  display: flex;
+  justify-content: center;
+  padding: 2px 0 10px;
+}
+
+.ps-handle span {
+  width: 38px;
+  height: 4px;
+  border-radius: 99px;
+  background: #c6c9d2;
+}
+
+html[data-theme="dark"] .ps-handle span {
+  background: #4d505e;
+}
+
+.ps-title {
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.02em;
+  padding: 4px 20px 12px;
+  margin: 0;
+}
+
+.ps-list {
+  display: grid;
+}
+
+.ps-row,
+.ps-host-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 13px 20px;
+  border-radius: 0;
+  min-height: 48px;
+  text-align: left;
+  font-size: 15px;
+  color: var(--ink);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ps-row:hover,
+.ps-host-row:hover {
+  background: rgba(120, 125, 145, 0.08);
+}
+
+.ps-icon-row {
+  justify-content: flex-start;
+  gap: 14px;
+}
+
+.ps-icon-row > svg:first-child {
+  color: var(--muted);
+}
+
+.ps-icon-row .ps-value {
+  margin-left: auto;
+}
+
+.ps-label {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ps-value {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 14px;
+  flex: none;
+}
+
+.ps-badge {
+  font-size: 12px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+
+.ps-toggle input[role="switch"] {
+  width: 40px;
+  height: 24px;
+  appearance: none;
+  flex: none;
+  position: relative;
+  cursor: pointer;
+  border-radius: 20px;
+  border: 0;
+  padding: 0;
+  background: #c5c8d2;
+  margin: 0;
+  transition: background 0.15s;
+}
+
+.ps-toggle input[role="switch"]::after {
+  content: "";
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  top: 3px;
+  left: 3px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px #181a2435;
+  transition: left 0.15s;
+}
+
+.ps-toggle input[role="switch"]:checked {
+  background: var(--solid-accent, var(--accent));
+}
+
+.ps-toggle input[role="switch"]:checked::after {
+  left: 19px;
+}
+
+.ps-sep {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 6px 0;
+}
+
+/* Hosts sheet rows */
+.ps-host-row {
+  justify-content: flex-start;
+  gap: 12px;
+}
+
+.ps-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+  background: #a4a8b5;
+}
+
+.ps-dot.online { background: var(--success, #158163); }
+.ps-dot.offline { background: #c57d2c; }
+
+.ps-host-icon {
+  color: var(--muted);
+  display: inline-flex;
+  align-items: center;
+}
+
+.ps-host-meta {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.ps-host-meta strong {
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.ps-host-meta small {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--muted);
+  font-size: 12.5px;
+  min-width: 0;
+}
+
+.ps-host-meta small span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ps-host-tag {
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 2px 8px;
+  border-radius: 99px;
+  color: var(--accent);
+  background: var(--wash);
+}
+
+.ps-foot-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 6px 14px 2px;
+  gap: 8px;
+}
+
+.ps-foot-primary {
+  font-size: 15px;
+  font-weight: 500;
+  padding: 10px 10px;
+  color: var(--ink);
+  justify-content: flex-start;
+}
+
+/* Sidebar Paseo-style top pill controls & project initial badge */
+.rail-top-pill {
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 3px;
+  border-radius: 99px;
+  background: var(--surface, #fff);
+  border: 1px solid var(--line);
+  -webkit-app-region: no-drag;
+}
+
+html[data-theme="dark"] .rail-top-pill {
+  background: var(--layer, #222329);
+}
+
+.rail-top-pill button {
+  padding: 5px 7px;
+  border-radius: 99px;
+  color: var(--ink);
+  position: relative;
+}
+
+.rail-top-pill button.active-filter {
+  background: var(--wash);
+  color: var(--accent);
+}
+
+.rail-top-pill .host-dot {
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  right: 4px;
+  bottom: 4px;
+  background: var(--success, #158163);
+  border: 1.5px solid var(--surface, #fff);
+}
+
+.rail-top-pill .host-dot.offline {
+  background: #d97706;
+}
+
+.proj-badge {
+  width: 20px;
+  height: 20px;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #fff;
+  flex: none;
+  letter-spacing: 0;
+  line-height: 1;
+}
+
+.rail-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex: none;
+  background: #c4c7d2;
+}
+
+html[data-theme="dark"] .rail-status-dot {
+  background: #555866;
+}
+
+.rail-status-dot.live {
+  background: var(--success, #158163);
+  box-shadow: 0 0 0 3px rgba(21, 129, 99, 0.16);
+}
+
+.rail-status-dot.warn {
+  background: #d97706;
+}
+
+.rail-status-dot.err {
+  background: #dc2626;
+}
+
+.rail-foot-bar {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding-top: 6px;
+  border-top: 1px solid var(--line);
+  margin-top: 4px;
+}
+
+.rail-foot-bar .nav {
+  flex: 1;
+  min-height: 36px;
+  padding: 8px 10px;
+}

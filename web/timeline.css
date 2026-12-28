@@ -1,0 +1,99 @@
+button.run-stamp {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  border-radius: 8px;
+  min-height: 34px;
+  margin: 5px auto;
+  padding: 6px 8px;
+  font-size: 12px;
+  color: #686e82;
+  line-height: 1.5;
+  gap: 5px;
+}
+.run-stamp > span { width: 6px; height: 6px; background: #a2a7ba; border-radius: 50%; }
+.run-stamp[data-state="running"] > span { background: var(--accent); }
+.run-stamp[data-state="completed"] > span { background: var(--success); }
+.run-stamp:is([data-state="failed"],[data-state="interrupted"]) > span { background: #ce662e; }
+#modal[open]:has(#timeline) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  width: min(610px,95vw);
+  height: min(820px,89dvh);
+}
+#timeline { display: flex; flex-direction: column; min-height: 0; flex: 1; }
+.run-stats { color: #6c7180; font-size: 13px; margin: 5px 0 12px; }
+.run-note { color: var(--muted); font-size: 12px; padding: 9px 0; overflow-wrap: anywhere; }
+.run-note time { margin-right: 10px; }
+.run-filters {
+  display: grid;
+  grid-template-columns: repeat(4,1fr);
+  border-radius: 12px;
+  padding: 3px;
+  background: var(--bg);
+  gap: 2px;
+}
+.run-filters button { font-size: 13px; min-height: 37px; white-space: nowrap; color: #575f75; }
+.run-filters [aria-pressed="true"] { background: white; color: var(--accent); box-shadow: 0 1px 4px #13162519; font-weight: 600; }
+@media(max-width:680px) {
+  .run-filters {gap:4px;}
+  .run-filters button {min-height:44px; padding-inline:6px; font-size:14px;}
+}
+.run-list { overflow-y: auto; overscroll-behavior: contain; margin-top: 10px; }
+.run-group { border-bottom: 1px solid var(--line); padding-bottom: 5px; }
+.run-group > summary {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 66px;
+  padding: 10px 2px;
+  list-style: none;
+}
+.run-group > summary::-webkit-details-marker { display: none; }
+.run-group[open] > summary > svg:last-child { transform: rotate(180deg); }
+.run-group > summary > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.run-group > summary :is(strong,small) { display: block; }
+.run-group > summary small { font-size: 12px; color: var(--muted); margin-top: 4px; }
+.run-state { font-size: 12px; background: var(--bg); color: #616679; border-radius: 9px; padding: 4px 8px; }
+.run-state[data-state="running"] { color: var(--accent); background: var(--wash); }
+.run-state[data-state="completed"] { color: #087252; background: #e8f7f1; }
+.run-state:is([data-state="failed"],[data-state="interrupted"]), .run-permission { background: #fff3e7; color: #985109; }
+.run-permission { margin-bottom: 10px; min-height: 40px; }
+.run-group > ol { list-style: none; margin: 4px 0 8px 12px; padding: 0; }
+.run-point { padding: 0 0 15px 17px; border-left: 1px solid var(--line); position: relative; }
+.run-point:last-child { border-color: transparent; padding-bottom: 4px; }
+.run-point::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  position: absolute;
+  top: 6px;
+  left: -4px;
+  background: #aba5e4;
+  border-radius: 50%;
+  outline: 3px solid white;
+}
+.run-point.run-alert::before { background: #c35a35; }
+.run-point > div:first-child { display: flex; align-items: center; justify-content: space-between; font-size: 13px; }
+.run-point time { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+.run-context, .run-point > button {
+  font-size: 13px;
+  color: #646979;
+  overflow-wrap: anywhere;
+  white-space: pre-line;
+  text-align: left;
+  padding-top: 4px;
+  line-height: 1.65;
+  user-select: text;
+}
+.run-point > button { padding: 5px 1px; gap: 8px; min-height: 34px; width: 100%; justify-content: space-between; }
+.run-point > button svg { flex: none; color: var(--accent); }
+.run-point .tool-entry { margin: 6px 0 0; }
+.run-highlight { outline: 2px solid #9188e4; outline-offset: 2px; border-radius: 10px; }
+@media (max-width: 600px) {
+  #modal[open]:has(#timeline) { width: 100%; max-width: 100%; height: 100%; max-height: 100%; border: 0; border-radius: 0; padding: 14px; }
+  .run-group > summary { gap: 6px; }
+  .run-group > summary strong { font-size: 13px; }
+  .run-point > button { min-height: 40px; }
+}

@@ -1,0 +1,185 @@
+/* The count is next to the conversation actions, never in a message bubble. */
+#review-anchor { display: inline-flex; flex: none; }
+#chat-controls .rv-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 28px;
+  font-size: 12px;
+  padding: 4px 9px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  color: #555b6d;
+}
+#chat-controls .rv-badge:hover, #chat-controls .rv-badge[aria-expanded="true"] {
+  background: var(--bg);
+  border-color: #c7c3ec;
+}
+.rv-counts { display: inline-flex; align-items: center; gap: 5px; color: var(--muted); white-space: nowrap; }
+.rv-counts b { font-weight: 550; font-size: 12px; font-variant-numeric: tabular-nums; }
+.rv-counts b:first-of-type, .rv-kind:is([data-kind="A"], [data-kind="?"]) { color: #147256; }
+.rv-counts b:last-of-type, .rv-kind[data-kind="D"] { color: #b13c32; }
+#review-panel {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  width: clamp(360px, 33vw, 630px);
+  min-width: 0;
+  min-height: 0;
+  border-left: 1px solid var(--line);
+  background: white;
+  color: var(--ink);
+  font-size: 13px;
+}
+#review-panel :is(header,.rv-tools,.rv-file-bar,.rv-file,summary) {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#review-panel :is(button,summary) { color: inherit; }
+#review-panel > header {
+  flex: none;
+  padding: 0 12px 0 16px;
+  min-height: 56px;
+  gap: 4px;
+  border-bottom: 1px solid var(--line);
+  font-size: 14px;
+  -webkit-app-region: drag;
+}
+#review-panel [data-review] { flex: none; padding: 7px; -webkit-app-region: no-drag; }
+.desktop #review-panel > header { padding-right: 156px; }
+.desktop #shell:has(#review-panel) #top { padding-right: 14px; }
+#review-panel header strong { white-space: nowrap; }
+#review-panel .rv-tools { flex: none; margin: 12px 14px 4px; }
+.rv-tools select {
+  border-radius: 8px;
+  border: 1px solid var(--line);
+  background: white;
+  padding: 5px 4px;
+  flex: none;
+}
+#review-panel .rv-branch, .rv-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+#review-panel .rv-branch { color: var(--muted); }
+.rv-scope { font-size: 12px; color: #696e7b; margin: 4px 14px 12px; }
+.rv-body {
+  border-top: 1px solid var(--line);
+  min-height: 0;
+  flex: 1;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  padding-bottom: max(16px, env(safe-area-inset-bottom));
+}
+.rv-tree { padding: 9px; }
+.rv-tree details > div { border-left: 1px solid var(--line); margin-left: 13px; padding-left: 3px; }
+.rv-tree :is(summary,.rv-file) {
+  width: 100%;
+  padding: 6px 8px;
+  min-height: 34px;
+  text-align: left;
+  border-radius: 7px;
+  line-height: 1.5;
+}
+.rv-tree summary { list-style: none; font-weight: 550; }
+.rv-tree summary:hover { background: var(--bg); }
+.rv-tree summary svg { color: var(--muted); flex: none; }
+.rv-tree details[open] > summary > svg:first-child { transform: rotate(90deg); }
+.rv-tree summary::-webkit-details-marker { display: none; }
+.rv-kind {
+  flex: none;
+  font: 600 12px/1 Consolas, monospace;
+  color: #966111;
+  width: 13px;
+  text-align: center;
+}
+.rv-muted, .rv-stage { color: var(--muted); font-size: 11px; flex: none; }
+.rv-message { margin: 24px 16px; overflow-wrap: anywhere; color: var(--muted); line-height: 1.7; }
+.rv-file-bar {
+  position: sticky;
+  top: 0;
+  padding: 7px 9px;
+  background: white;
+  border-bottom: 1px solid var(--line);
+}
+.rv-file-bar strong { font-weight: 550; flex: 1; min-width: 0; overflow-wrap: anywhere; max-height: 66px; overflow: auto; }
+#review-panel .rv-wrap { font-size: 12px; }
+#review-panel .rv-wrap[aria-pressed="true"] { color: var(--accent); background: var(--wash); }
+.rv-patch {
+  font: 12px/1.7 Consolas, "SFMono-Regular", "Microsoft YaHei UI", monospace;
+  tab-size: 4;
+  overflow-x: auto;
+  -webkit-user-select: text;
+}
+.rv-line { display: flex; align-items: stretch; position: relative; width: max-content; min-width: 100%; }
+.rv-line-comment {
+  opacity: 0;
+  width: 20px;
+  min-height: 20px !important;
+  padding: 0;
+  border-radius: 4px;
+  font: 700 13px/1 Consolas, monospace;
+  color: var(--accent);
+  background: var(--wash);
+  align-self: center;
+  margin-inline: 2px;
+  flex: none;
+}
+.rv-line:hover .rv-line-comment, .rv-line:focus-within .rv-line-comment { opacity: 1; }
+.rv-comment-box {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  background: var(--wash);
+  border-block: 1px solid #d5d1f8;
+  font-family: inherit;
+}
+.rv-comment-box .field {
+  flex: 1;
+  min-width: 0;
+  background: var(--surface, white);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 5px 8px;
+  font-size: 12.5px;
+}
+.rv-line i {
+  font-style: normal;
+  font-variant-numeric: tabular-nums;
+  min-width: 4ch;
+  flex: none;
+  text-align: right;
+  color: #676e7e;
+  user-select: none;
+  padding-inline: 3px;
+  border-right: 1px solid #23273212;
+}
+.rv-line code { font: inherit; white-space: pre; padding-inline: 5px; }
+.rv-patch.wrap .rv-line { width: 100%; }
+.rv-patch.wrap code { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+.rv-add { color: #125340; background: #e4f7ed; }
+.rv-del { color: #8f2724; background: #ffeded; }
+.rv-hunk { color: #4259a3; background: #edf1fc; }
+.rv-note { color: var(--muted); background: var(--bg); }
+.rv-more { width: 100%; margin: 5px auto; }
+@media (max-width: 1179px) {
+  #review-panel { position: fixed; inset: 0; width: 100%; z-index: 12; border: 0; }
+  #review-panel > header { min-height: 48px; }
+}
+@media (pointer: coarse) {
+  #review-panel :is(button,summary,select) { min-height: 42px; }
+  #chat-controls .rv-badge { min-height: 36px; }
+}
+@media (max-width: 480px) {
+  #chat-controls .actions:has(#review-anchor:not([hidden])) button { padding-inline: 5px; }
+  #chat-controls .actions:has(#review-anchor:not([hidden])) button svg { display: none; }
+  #review-anchor .rv-counts { gap: 3px; }
+  #review-anchor .rv-counts b { font-size: 11px; }
+}

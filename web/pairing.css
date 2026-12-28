@@ -1,0 +1,117 @@
+#phone-panel .phone-pairing {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 18px 0 14px;
+}
+
+#phone-panel .phone-pairing strong {
+  color: var(--ink);
+  font-size: 16px;
+}
+
+#phone-panel .phone-pairing small {
+  display: block;
+  margin-top: 3px;
+}
+
+#phone-advanced .phone-modes {
+  margin-top: 14px;
+}
+
+#phone-panel .relay-lines {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  font-size: 13px;
+  margin: 8px 0 14px;
+  color: var(--muted);
+}
+#phone-panel .relay-lines span::before {
+  content: "";
+  display: inline-block;
+  background: currentColor;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#phone-panel .relay-lines .ready { color: var(--success); }
+#phone-panel .relay-fallback { margin: 12px 0; }
+.connection-info { margin-top: 16px; overflow-wrap: anywhere; }
+.connection-info p { color: var(--muted); margin: 12px 0; }
+
+.mobile-reconnect {
+  display: flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  padding: 0 6px 0 12px;
+  border-bottom: 1px solid #efdcb8;
+  background: #fff8e9;
+  color: #78501a;
+  font-size: 13px;
+}
+.mobile-reconnect p {
+  flex: 1;
+  min-width: 0;
+  line-height: 1.35;
+  padding-block: 3px;
+}
+.mobile-reconnect button {
+  flex: none;
+  min-height: 42px;
+  padding: 0 7px;
+  font-weight: 600;
+}
+.mobile-reconnect .retry { color: var(--accent); }
+.mobile-reconnect .switch { font-weight: 500; }
+.mobile-link .read-copy {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  margin-top: 12px;
+  color: var(--accent);
+}
+.mobile-reader {
+  position: fixed;
+  inset: 0;
+  overflow: auto;
+  padding: 16px;
+  z-index: 1001;
+  color: var(--ink);
+  background: var(--bg);
+  overflow-wrap: anywhere;
+}
+.mobile-reader button {
+  min-height: 44px;
+  color: var(--accent);
+  padding: 0;
+}
+.mobile-reader h2 { margin: 8px 0; }
+.mobile-reader > p { color: var(--muted); margin-bottom: 14px; }
+.mobile-reader details { border-bottom: 1px solid var(--line); }
+.mobile-reader summary { padding: 16px 0; font-weight: 600; }
+.mobile-reader strong { display: block; color: var(--muted); }
+.mobile-reader details p { white-space: pre-wrap; margin: 6px 0 18px; user-select: text; }
+@media (max-width: 360px), (max-height: 500px) {
+  .mobile-reconnect { font-size: 12px; gap: 2px; }
+  .mobile-reconnect button { min-height: 38px; padding-inline: 5px; }
+}
+
+#phone-panel #phone-advanced .phone-modes {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+@media (max-width: 560px) {
+  #phone-panel .phone-line {
+    flex-wrap: wrap;
+  }
+
+  #phone-panel .phone-pairing button {
+    width: 100%;
+  }
+}

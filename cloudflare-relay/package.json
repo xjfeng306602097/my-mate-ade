@@ -1,0 +1,15 @@
+{
+  "name": "my-mate-ade-cloudflare-relay",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22.19.0" },
+  "scripts": {
+    "test": "node --test relay.test.mjs",
+    "check": "node --check worker.mjs && wrangler deploy --dry-run --config wrangler.jsonc && wrangler deploy --dry-run --config wrangler.backup.jsonc && npm test"
+  },
+  "devDependencies": {
+    "miniflare": "5.20261208.1",
+    "wrangler": "4.173.1"
+  }
+}

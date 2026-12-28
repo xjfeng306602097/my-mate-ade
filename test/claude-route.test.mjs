@@ -1,0 +1,41 @@
+import assert from "node:assert/strict";
+import {test} from "node:test";
+import {mkdtempSync,rmSync,writeFileSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {claudeRoute,claudeMenu} from "../dist/agents/claude-route.js";
+import {teamCatalog} from "../dist/dag/team-routing.js";
+
+test("local Claude settings override unconfigured aliases for automatic routing without publishing credentials",async t=>{
+  const home=mkdtempSync(join(tmpdir(),"ade-claude-route-"));
+  t.after(()=>rmSync(home,{recursive:true,force:true}));
+  const settings=claudeRoute(home);
+  const file=join(home,"settings.json");
+  const write=data=>writeFileSync(file,JSON.stringify(data));
+  const env={ANTHROPIC_BASE_URL:"https://private.example.invalid",ANTHROPIC_AUTH_TOKEN:"private-value"};
+  const aliases=[{id:"opus",name:"Opus"}];
+  let queries=0;
+  const menu=()=>teamCatalog(["claude"],{list:async()=>{queries++;return {models:aliases};}},
+    new AbortController().signal,settings());
+  assert.equal(settings(),undefined);
+  write({model:"deepseek-flash",env});
+  const route=settings();
+  assert.equal(settings(),route);
+  assert.ok(!JSON.stringify(route).includes("private"));
+  assert.deepEqual(claudeMenu(aliases,route).map(m=>m.id),["deepseek-flash","opus"]);
+  assert.deepEqual((await menu()).map(m=>m.model),["deepseek-flash"]);
+  write({env});
+  assert.notEqual(settings().version,route.version);
+  assert.deepEqual(await menu(),[{provider:"claude"}]);
+  write({model:"opus",env:{...env,ANTHROPIC_DEFAULT_OPUS_MODEL:"deepseek-pro",ANTHROPIC_MODEL:"deepseek-flash"}});
+  assert.deepEqual((await menu()).map(m=>m.model),["deepseek-flash","deepseek-pro"]);
+  assert.equal(queries,0);
+  write({model:"opus",env:{ANTHROPIC_DEFAULT_OPUS_MODEL:"deepseek-pro"}});
+  assert.deepEqual((await menu()).map(m=>m.model),["deepseek-pro"]);
+  write({model:"claude-sonnet-5-5",env:{ANTHROPIC_BASE_URL:"https://api.anthropic.com"}});
+  assert.deepEqual((await menu()).map(m=>m.model),["claude-sonnet-5-5"]);
+  write({model:"sk-fake",env:{ANTHROPIC_DEFAULT_OPUS_MODEL:"https://example.invalid"}});
+  assert.equal(settings(),undefined);
+  assert.deepEqual((await menu()).map(m=>m.model),["opus"]);
+  assert.equal(queries,1);
+});

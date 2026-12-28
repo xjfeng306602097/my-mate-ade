@@ -1,0 +1,23 @@
+<!-- Merge into ios/App/App/Info.plist after running `npx cap add ios` on macOS -->
+<key>CFBundleURLTypes</key>
+<array>
+  <dict>
+    <key>CFBundleTypeRole</key>
+    <string>Viewer</string>
+    <key>CFBundleURLName</key>
+    <string>com.mymate.ade.pair</string>
+    <key>CFBundleURLSchemes</key>
+    <array>
+      <string>mymate</string>
+    </array>
+  </dict>
+</array>
+<key>NSCameraUsageDescription</key>
+<string>用于扫描桌面端或 ade serve 生成的配对二维码。</string>
+<key>UIBackgroundModes</key>
+<array>
+  <string>remote-notification</string>
+</array>
+<!-- Review Apple export compliance before App Store submission (E2EE uses standard TLS/AES-GCM/ECDH). -->
+<key>ITSAppUsesNonExemptEncryption</key>
+<false/>

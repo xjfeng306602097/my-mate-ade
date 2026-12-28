@@ -1,0 +1,55 @@
+{
+  "format": "ade.playbook/v1",
+  "publication": {
+    "version": "1.0.0",
+    "author": "My Mate ADE",
+    "tags": [
+      "只读",
+      "审阅"
+    ]
+  },
+  "playbook": {
+    "schema_version": 1,
+    "id": "evidence-first",
+    "name": "双人只读核查",
+    "description": "两路独立核对变更与验证证据，汇总后交人确认。无需写入范围。",
+    "default_mode": "strict",
+    "reviewPolicy": "key",
+    "parallelWrites": true,
+    "acceptance_criteria": [
+      {
+        "id": "evidence",
+        "title": "每条结论均能定位到文件，未验证内容单独列出",
+        "node_id": "summary"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "changes",
+        "name": "检查行为变化",
+        "kind": "inspect",
+        "depends_on": [],
+        "instruction": "核对需求、实际改动和调用方。列出影响范围和能定位到文件的证据。只读，不执行外部命令。"
+      },
+      {
+        "id": "checks",
+        "name": "独立核对回归覆盖",
+        "kind": "inspect",
+        "depends_on": [],
+        "instruction": "从需求边界推导应该验证的路径，对照现有测试和已有日志。区分已验证和待验证，只读。"
+      },
+      {
+        "id": "summary",
+        "name": "复核待办",
+        "kind": "inspect",
+        "depends_on": [
+          "changes",
+          "checks"
+        ],
+        "review_after": true,
+        "instruction": "把两路证据交叉核对。将矛盾点、缺少的验证、风险和下一步按优先级汇总，保留文件定位。不要改项目。"
+      }
+    ]
+  },
+  "sha256": "6287e8e3f8214e43bc15e81b5c3e816ab923eb1ad1dc7456c5695d713334b63a"
+}

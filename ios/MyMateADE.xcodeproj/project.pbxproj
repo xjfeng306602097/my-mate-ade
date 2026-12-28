@@ -1,0 +1,375 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 46;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		4193233D4AA15BD358E7ADD2 /* Vault.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26BC18593B488CED87C3004A /* Vault.swift */; };
+		555717AC0296A0F93AFE9433 /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = C68A6D0DADA14EE9C78F0AC9 /* Foundation.framework */; };
+		5AC062E7AC3EBA1CCD990A64 /* WebSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF9879D503ABFEB5C8F85DDB /* WebSocket.swift */; };
+		5C9CD7E3AAB0A8B75B23310A /* Client.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1001B39E27C44A59BA3BEC19 /* Client.swift */; };
+		6333462D43396800E61974CE /* Models.swift in Sources */ = {isa = PBXBuildFile; fileRef = F3DC18A6F04CB6BC44C7C276 /* Models.swift */; };
+		653730BA632B0D3154ABA922 /* Channel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4E95A689ED5CA8B9087CB732 /* Channel.swift */; };
+		80485052B2F5D674F8D94BFA /* MyMateADEApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39128B9AE95FF77A3D3F05C9 /* MyMateADEApp.swift */; };
+		A64745B8BE955D7EC66CD834 /* QRScanner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 81B63D8DFE9044A8501470BA /* QRScanner.swift */; };
+		C3201582371326D4A5401018 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 4841A927CF6231ABB1C42810 /* Assets.xcassets */; };
+		F39AE4A651D61CE07034D00B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = AFE57672360C84A74E7FF1F5 /* PrivacyInfo.xcprivacy */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		1001B39E27C44A59BA3BEC19 /* Client.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Client.swift; sourceTree = "<group>"; };
+		26BC18593B488CED87C3004A /* Vault.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Vault.swift; sourceTree = "<group>"; };
+		39128B9AE95FF77A3D3F05C9 /* MyMateADEApp.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = MyMateADEApp.swift; sourceTree = "<group>"; };
+		4841A927CF6231ABB1C42810 /* Assets.xcassets */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		4E95A689ED5CA8B9087CB732 /* Channel.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Channel.swift; sourceTree = "<group>"; };
+		81B63D8DFE9044A8501470BA /* QRScanner.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = QRScanner.swift; sourceTree = "<group>"; };
+		AFE57672360C84A74E7FF1F5 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; includeInIndex = 1; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		B1F90134DB59BEB5781F8D04 /* MyMateADE.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = MyMateADE.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		C68A6D0DADA14EE9C78F0AC9 /* Foundation.framework */ = {isa = PBXFileReference; lastKnownFileType = wrapper.framework; name = Foundation.framework; path = System/Library/Frameworks/Foundation.framework; sourceTree = SDKROOT; };
+		CF9879D503ABFEB5C8F85DDB /* WebSocket.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = WebSocket.swift; sourceTree = "<group>"; };
+		F3DC18A6F04CB6BC44C7C276 /* Models.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = Models.swift; sourceTree = "<group>"; };
+		F675F08CA9FF4394149B31CD /* Info.plist */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		B9722DA3DFA0321BE36112FC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				555717AC0296A0F93AFE9433 /* Foundation.framework in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		0853F50F8D4853C1EE505994 /* iOS */ = {
+			isa = PBXGroup;
+			children = (
+				C68A6D0DADA14EE9C78F0AC9 /* Foundation.framework */,
+			);
+			name = iOS;
+			sourceTree = "<group>";
+		};
+		2043CEA031704983CDB5DCC2 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				B1F90134DB59BEB5781F8D04 /* MyMateADE.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		4681386BC2081A25D994B4A6 = {
+			isa = PBXGroup;
+			children = (
+				2043CEA031704983CDB5DCC2 /* Products */,
+				A78B2FFF66B4E78D94669EC6 /* Frameworks */,
+				7F9F8F77681CEAA82A7CAB1B /* ADECore */,
+				C4139045DDCE53292F2D92D3 /* MyMateADE */,
+			);
+			sourceTree = "<group>";
+		};
+		7F9F8F77681CEAA82A7CAB1B /* ADECore */ = {
+			isa = PBXGroup;
+			children = (
+				4E95A689ED5CA8B9087CB732 /* Channel.swift */,
+				1001B39E27C44A59BA3BEC19 /* Client.swift */,
+				F3DC18A6F04CB6BC44C7C276 /* Models.swift */,
+				CF9879D503ABFEB5C8F85DDB /* WebSocket.swift */,
+			);
+			name = ADECore;
+			path = Sources/ADECore;
+			sourceTree = "<group>";
+		};
+		A78B2FFF66B4E78D94669EC6 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+				0853F50F8D4853C1EE505994 /* iOS */,
+			);
+			name = Frameworks;
+			sourceTree = "<group>";
+		};
+		C4139045DDCE53292F2D92D3 /* MyMateADE */ = {
+			isa = PBXGroup;
+			children = (
+				39128B9AE95FF77A3D3F05C9 /* MyMateADEApp.swift */,
+				81B63D8DFE9044A8501470BA /* QRScanner.swift */,
+				26BC18593B488CED87C3004A /* Vault.swift */,
+				F675F08CA9FF4394149B31CD /* Info.plist */,
+				4841A927CF6231ABB1C42810 /* Assets.xcassets */,
+				AFE57672360C84A74E7FF1F5 /* PrivacyInfo.xcprivacy */,
+			);
+			name = MyMateADE;
+			path = MyMateADE;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		478E9E6396D442E50A2947C5 /* MyMateADE */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8460DF4583A672B067B7C8ED /* Build configuration list for PBXNativeTarget "MyMateADE" */;
+			buildPhases = (
+				A61FB650174C0BBAC07BC69C /* Sources */,
+				B9722DA3DFA0321BE36112FC /* Frameworks */,
+				4456B2AF6923A6E22664080A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MyMateADE;
+			productName = MyMateADE;
+			productReference = B1F90134DB59BEB5781F8D04 /* MyMateADE.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		E7DCDDED2C7498EDF2E9E8DE /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				LastSwiftUpdateCheck = 1600;
+				LastUpgradeCheck = 1600;
+			};
+			buildConfigurationList = 5319019567077C506801BBE9 /* Build configuration list for PBXProject "MyMateADE" */;
+			compatibilityVersion = "Xcode 3.2";
+			developmentRegion = "zh-Hans";
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				"zh-Hans",
+				en,
+				Base,
+			);
+			mainGroup = 4681386BC2081A25D994B4A6;
+			minimizedProjectReferenceProxies = 0;
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 2043CEA031704983CDB5DCC2 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				478E9E6396D442E50A2947C5 /* MyMateADE */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		4456B2AF6923A6E22664080A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C3201582371326D4A5401018 /* Assets.xcassets in Resources */,
+				F39AE4A651D61CE07034D00B /* PrivacyInfo.xcprivacy in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		A61FB650174C0BBAC07BC69C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				653730BA632B0D3154ABA922 /* Channel.swift in Sources */,
+				5C9CD7E3AAB0A8B75B23310A /* Client.swift in Sources */,
+				6333462D43396800E61974CE /* Models.swift in Sources */,
+				5AC062E7AC3EBA1CCD990A64 /* WebSocket.swift in Sources */,
+				80485052B2F5D674F8D94BFA /* MyMateADEApp.swift in Sources */,
+				A64745B8BE955D7EC66CD834 /* QRScanner.swift in Sources */,
+				4193233D4AA15BD358E7ADD2 /* Vault.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		02A19775F62BBC53119F8428 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		1968506C6D4B0F51E2A847D5 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+		306D17E95A0E9B2E85166BA3 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10000;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MyMateADE/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mymate.ade;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		9B0F90BA4818BDC12C093C95 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_OBJC_WEAK = NO;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 10000;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = MyMateADE/Info.plist;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LD_RUNPATH_SEARCH_PATHS = "$(inherited) @executable_path/Frameworks";
+				MARKETING_VERSION = 1.0.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.mymate.ade;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SUPPORTS_MACCATALYST = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		5319019567077C506801BBE9 /* Build configuration list for PBXProject "MyMateADE" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				02A19775F62BBC53119F8428 /* Debug */,
+				1968506C6D4B0F51E2A847D5 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8460DF4583A672B067B7C8ED /* Build configuration list for PBXNativeTarget "MyMateADE" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9B0F90BA4818BDC12C093C95 /* Release */,
+				306D17E95A0E9B2E85166BA3 /* Debug */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = E7DCDDED2C7498EDF2E9E8DE /* Project object */;
+}

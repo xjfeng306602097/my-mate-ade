@@ -1,0 +1,169 @@
+/* Keep the same surface while the settings and picker share its second row.
+   Content, loading states and the software keyboard never size the header. */
+#modal[data-sheet] {
+  position:fixed; inset:var(--sheet-top, 8%) 0 0; margin:0 auto;
+  width:min(100%, 540px); max-width:100%; max-height:none;
+  height:calc(100% - var(--sheet-top, 8%)); min-height:0;
+  box-sizing:border-box; overflow-anchor:none; overscroll-behavior:contain;
+  padding:0 16px max(18px,env(safe-area-inset-bottom));
+  background:var(--surface); border:0; border-radius:23px 23px 0 0;
+  color:var(--ink); overflow-x:hidden; overflow-y:auto;
+}
+#modal[open][data-sheet="agent"] {
+  display:grid; grid-template:72px minmax(0,1fr) / minmax(0,1fr);
+  overflow:hidden; padding:0; contain:layout paint;
+}
+#modal[data-sheet] > .row {
+  position:sticky; top:0; z-index:4; margin:0 -16px 12px; min-height:72px;
+  border-bottom:1px solid var(--line); padding:19px 13px 9px 19px; background:var(--surface); gap:6px;
+}
+#modal[data-sheet="agent"] > .row {grid-area:1/1;position:relative;margin:0;}
+#modal[data-sheet] > .row::before {
+  content:""; position:absolute; width:34px; height:4px; background:var(--muted);
+  top:9px; left:50%; transform:translateX(-50%); border-radius:3px; opacity:.6;
+}
+#modal[data-sheet] > .row h2 {flex:1; font-weight:600; }
+#modal[data-sheet] > .row .square {width:44px; height:44px;}
+#modal[data-sheet="agent"] > .row svg {width:20px; height:20px;}
+#agent-sheet, #model-picker {
+  grid-area:2/1; min-width:0; min-height:0; overflow:auto; overflow-anchor:none;
+  overscroll-behavior:contain; padding:12px 16px max(18px,env(safe-area-inset-bottom));
+}
+#modal[data-picking] #agent-sheet {visibility:hidden;}
+#agent-sheet {
+  display:grid; align-content:start; gap:14px; grid-template-columns:minmax(0,1fr);
+  /* Keep every row at natural height, even with the keyboard open. */
+  grid-auto-rows:max-content; font-size:15px;
+}
+#agent-sheet .agent-block {
+  border:1px solid var(--line); border-radius:14px; background:var(--layer,#fafafa); overflow:hidden;
+}
+#agent-sheet :is(.agent-row,.agent-mode) {
+  display:flex; width:100%; min-height:51px; padding:11px 14px; min-width:0; align-items:center;
+  text-align:left; gap:10px; justify-content:flex-start; border-radius:0;
+}
+#agent-sheet :is(strong,b) { font-weight:500; }
+#agent-sheet :is(svg,strong) { flex:none; }
+#agent-sheet .agent-row > span, #agent-sheet output {
+  color:var(--muted); margin-left:auto; overflow:hidden; text-overflow:ellipsis;
+  white-space:nowrap; min-width:0; text-align:right;
+}
+#agent-sheet button.agent-row > span {display:flex; align-items:center; gap:6px;}
+#agent-sheet .agent-row b {overflow:hidden; text-overflow:ellipsis;}
+#agent-sheet [data-agent=model] b { white-space:normal; overflow-wrap:anywhere; line-height:1.45; }
+#agent-sheet .agent-row > svg, #agent-sheet .agent-mode > svg:first-child {color:var(--muted);}
+#agent-sheet summary {list-style:none; cursor:pointer;}
+#agent-sheet summary::-webkit-details-marker {display:none;}
+#agent-sheet details[open] summary > svg:last-child {transform:rotate(180deg);}
+#agent-sheet .agent-profile > div {padding:0 12px 8px;}
+#agent-sheet .agent-profile button, #agent-sheet .sheet-retry {min-height:44px; color:var(--accent);}
+#agent-sheet p, #agent-sheet .agent-mode small {
+  color:var(--muted); line-height:1.5; font-size:12px; margin:6px 0 0; overflow-wrap:anywhere;
+}
+#agent-sheet .strength-block {padding:10px 14px 11px;}
+#agent-sheet .strength-block .agent-row {padding:0; min-height:29px;}
+#agent-sheet output {color:var(--success);font-weight:550;}
+#agent-sheet .strength {display:grid;position:relative;height:46px;align-items:center;padding:0 12px;}
+#agent-sheet .strength .track {
+  position:relative; height:24px; border-radius:15px; margin-inline:-12px;
+  background:var(--line); overflow:hidden;
+}
+#agent-sheet .track > div {height:100%; margin:0 12px; position:relative;}
+#agent-sheet .track > div::before {
+  content:""; position:absolute; left:-12px; width:calc(var(--position) + 12px); height:100%;
+  background:#237950;
+}
+#agent-sheet .track i {
+  position:absolute; top:50%; transform:translate(-50%,-50%); height:6px; width:6px;
+  border-radius:50%; background:#fff; opacity:.7;
+}
+#agent-sheet input[type=range] {
+  position:absolute; inset:0; width:100%; height:100%; margin:0; padding:0;
+  background:transparent; border:none; cursor:pointer; appearance:none; touch-action:pan-y;
+}
+#agent-sheet input[type=range]::-webkit-slider-thumb {
+  appearance:none; width:24px; height:24px; background:white; border:2px solid #237950; border-radius:50%;
+}
+#agent-sheet input[type=range]::-moz-range-thumb {
+  width:20px; height:20px; background:white; border:2px solid #237950; border-radius:50%;
+}
+#agent-sheet .strength-ends {display:flex;justify-content:space-between;font-size:12px;color:var(--muted);}
+#agent-sheet h3 {font-size:14px;font-weight:450;color:var(--muted);margin:16px 0 9px 3px;}
+#agent-sheet button + button:is(.agent-row,.agent-mode) {border-top:1px solid var(--line);}
+#agent-sheet .agent-mode span {min-width:0;flex:1;}
+#agent-sheet .agent-mode small {display:block;margin-top:3px;}
+#agent-sheet .agent-mode[aria-pressed=false] svg:last-child {visibility:hidden;}
+#agent-sheet .agent-mode[aria-pressed=true] svg:last-child {color:var(--success);}
+#agent-sheet .agent-mode.elevated {color:var(--warning,#925525);}
+#agent-sheet .grant-lock {border-top:1px solid var(--line);color:var(--muted);}
+#agent-sheet .grant-lock summary {cursor:pointer;list-style:none;}
+#agent-sheet .grant-lock summary::-webkit-details-marker {display:none;}
+#agent-sheet .grant-lock[open] summary > svg:last-child { transform:rotate(180deg); }
+#agent-sheet .grant-lock > div {padding:0 14px 6px;}
+#agent-sheet .grant-lock p {font-size:13px;line-height:1.65;margin-top:0;}
+#agent-sheet .grant-lock [role=status] {color:var(--warning,#925525);font-size:13px;}
+#agent-sheet [data-agent=model][aria-busy=true] > svg:last-child {visibility:hidden;}
+#agent-sheet [data-agent=model][aria-busy=true] {position:relative;}
+#agent-sheet [data-agent=model][aria-busy=true]::after {
+  content:"";position:absolute;right:15px;width:12px;height:12px;border-radius:50%;
+  border:2px solid var(--line);border-top-color:var(--accent);animation:turn-rotate .9s linear infinite;
+}
+@media(prefers-reduced-motion:reduce) {#agent-sheet [data-agent=model][aria-busy=true]::after {animation:none;}}
+#agent-sheet .agent-config[aria-busy=true] .agent-block {pointer-events:none;}
+#agent-sheet .agent-config {min-width:0;}
+#agent-sheet .agent-config .strength-block {min-height:110px;}
+#agent-sheet .agent-config .sheet-loading {min-height:110px;display:grid;place-items:center;}
+#agent-sheet .sheet-error {color:var(--negative,#ae4236);font-size:14px;}
+#model-sources {display:flex;gap:4px;overflow:auto;scrollbar-width:none;padding:0 0 7px;}
+#model-sources button {flex:none;padding:7px 10px;min-height:36px;border-radius:17px;color:var(--muted);font-size:13px;}
+#model-sources [aria-pressed=true] {color:var(--accent); background:var(--wash);font-weight:600;}
+@media(max-width:680px) {
+  #model-sources {gap:6px; flex:none; overscroll-behavior-inline:contain;}
+  #model-sources button {min-height:44px; padding:8px 14px; font-size:14px; white-space:nowrap;}
+}
+#model-list .model-issue {display:flex;gap:6px;align-items:center;margin:6px 9px 9px;font-size:13px;color:var(--muted);}
+.compact-composer #top .crumb {gap:4px;flex:1;}
+.compact-composer #top .crumb > span:first-of-type {font-size:16px;}
+.compact-composer #top .tools {gap:1px;}
+.compact-composer #top .square {width:42px;height:44px;}
+#record-actions {display:grid;gap:6px;margin-top:12px;}
+#record-actions button {justify-content:flex-start;min-height:48px;font-size:15px;gap:10px;}
+#modal[data-sheet] .model-search {margin:0 0 6px;}
+#modal[open][data-sheet="models"], #model-picker {display:flex;flex-direction:column;}
+#modal[data-sheet="models"] > *, #model-picker > * {flex-shrink:0;}
+#modal[data-sheet] #model-list {flex:1 1 auto;min-height:110px;max-height:none;align-content:start;overscroll-behavior:contain;}
+#modal[data-sheet] .model-choice {min-height:46px;}
+.compact-composer #modal .custom-model .row {flex-wrap:wrap;}
+.compact-composer #modal .custom-model input.field {min-width:110px;}
+.model-current {
+  display:flex; width:100%; align-items:center; justify-content:flex-start; gap:8px; min-width:0;
+  padding:9px 12px; margin:0 0 8px; min-height:44px; background:var(--bg); border-radius:12px;
+  font-size:13px; text-align:left;
+}
+.model-current span { color:var(--muted); white-space:nowrap; }
+.model-current b { flex:1; text-overflow:ellipsis; overflow:hidden; white-space:nowrap; font-weight:550; }
+.model-current svg { flex:none; }
+#custom-provider {display:flex; gap:6px; flex-wrap:wrap; margin:8px 0;}
+#custom-provider button { font-size:13px; padding:7px 12px; border:1px solid var(--line); }
+#custom-provider button[aria-pressed=true] { background:var(--wash); border-color:var(--accent); color:var(--accent); }
+#modal .model-choice { min-height:46px; padding:10px 12px; gap:10px; }
+#modal .model-choice:focus-visible { outline:2px solid var(--accent); outline-offset:-2px; }
+#modal .model-choice span { min-width:0; overflow-wrap:anywhere; }
+#modal .model-choice small { margin-top:3px; line-height:1.45; }
+#modal .model-choice[aria-pressed=true] { background:var(--wash); color:var(--accent); }
+#modal .model-group h3 { background:var(--surface,white); }
+#modal #model-source { font-size:12px; margin:7px 2px; line-height:1.5; }
+#modal:not([data-sheet]):has(.model-list) {width:min(540px,94vw);}
+#modal:not([data-sheet]) .model-list { height:min(44dvh,400px); max-height:none; align-content:start; }
+#modal:not([data-sheet]) .model-current { margin-top:12px; }
+#modal[data-sheet] .model-choice {min-height:50px;}
+#modal[data-sheet] #custom-provider button {min-height:44px;}
+#modal[data-sheet] .custom-model summary {padding:7px 0 9px;}
+@media(max-height:540px) {
+  #modal[data-sheet] .model-current { display:none; }
+  #modal[data-sheet] #model-source { margin:4px 0; }
+  #modal[data-sheet] #model-list { min-height:92px; }
+}
+@media(max-height:510px) {
+  #modal[data-sheet="models"] > .row {position:relative;}
+}

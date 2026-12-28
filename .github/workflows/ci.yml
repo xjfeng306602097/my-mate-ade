@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  secrets:
+    name: Secret scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: gitleaks (full history)
+        run: |
+          docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.30.1 \
+            git /repo --config /repo/.gitleaks.toml --redact --no-banner
+
+  check:
+    name: Check (Windows)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: npm run audit:release
+
+  check-linux:
+    name: Check (Linux)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: node scripts/package-unix.mjs --check
+      - run: npm run audit:release
+
+  check-macos:
+    name: Check (macOS)
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run check
+      - run: node scripts/package-unix.mjs --check
+      - run: npm run audit:release
+
+      - name: Test the native iOS protocol against a local ADE host
+        run: npm run ios:contract
+      - name: Build My Mate ADE for the iOS simulator
+        run: >
+          xcodebuild -project ios/MyMateADE.xcodeproj -scheme MyMateADE
+          -configuration Debug -destination 'generic/platform=iOS Simulator'
+          -derivedDataPath "$RUNNER_TEMP/ios-build" CODE_SIGNING_ALLOWED=NO build
+
+  headless-image:
+    name: Headless container
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: docker build -t ade-headless:ci .
+      - name: Check private container with a read-only root and no host ports
+        shell: bash
+        run: |
+          set -euo pipefail
+          expected=$(node -p "require('./src/build-files.cjs').sourceDigest(process.cwd()).sha256")
+          id=$(docker run --rm -d --network none --cap-drop ALL --security-opt no-new-privileges \
+            --log-driver none --read-only --tmpfs /tmp:mode=1777 --tmpfs /data:uid=1000,gid=1000,mode=700 ade-headless:ci)
+          trap 'docker stop "$id" >/dev/null' EXIT
+          docker exec -e EXPECTED_SOURCE="$expected" -i "$id" node --input-type=module < scripts/smoke-container.mjs

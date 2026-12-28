@@ -1,0 +1,4 @@
+.wrangler/
+.dev.vars*
+.secrets*
+worker-configuration.d.ts

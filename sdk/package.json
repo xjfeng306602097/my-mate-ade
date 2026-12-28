@@ -1,0 +1,13 @@
+{
+  "name": "@my-mate-ade/sdk",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Typed Node.js client for a paired My Mate ADE host",
+  "author": "shaw1993",
+  "license": "Apache-2.0",
+  "engines": {"node": ">=22.12"},
+  "exports": {
+    ".": {"types": "./lib/sdk.d.ts", "import": "./lib/sdk.js"}
+  },
+  "files": ["lib/sdk.js", "lib/sdk.d.ts", "lib/task-client.js", "README.md", "LICENSE", "NOTICE"]
+}

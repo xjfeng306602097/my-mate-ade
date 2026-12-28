@@ -1,0 +1,7 @@
+My Mate ADE
+Copyright 2026 shaw1993
+Licensed under the Apache License, Version 2.0 (see Apache-2.0.txt in this directory).
+
+My Mate ADE for Android includes ZXing Core 3.5.3, https://github.com/zxing/zxing.
+Copyright ZXing authors. Licensed under the Apache License, Version 2.0.
+See Apache-2.0.txt in this directory.

@@ -1,0 +1,270 @@
+name: Release
+
+# Version tags prepare signed drafts only. Publication remains a manual decision.
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  windows:
+    name: Windows portable package
+    needs: android
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Tag must match package.json version
+        shell: pwsh
+        run: |
+          $v = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          if ("v$v" -ne $env:GITHUB_REF_NAME) { throw "Tag mismatch" }
+      - run: npm ci
+      - run: npm run check
+      - uses: actions/download-artifact@v4
+        if: needs.android.outputs.flavor != ''
+        with:
+          name: android-companion
+          path: dist
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Android verifier
+        shell: pwsh
+        run: '& "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "build-tools;35.0.0"'
+      - name: Package
+        shell: pwsh
+        env:
+          MY_MATE_ADE_BUNDLE_APK: ${{ needs.android.outputs.flavor }}
+          WINDOWS_CERT_PFX_B64: ${{ secrets.WINDOWS_CERT_PFX_B64 }}
+          WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
+        run: ./scripts/package-windows.ps1 -Public -RequireSign
+      - name: Check signed installer, portable binaries and pinned APK before upload
+        env:
+          WINDOWS_CERT_SHA256: ${{ vars.WINDOWS_CERT_SHA256 }}
+          ANDROID_RELEASE_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+        run: npm run release:signatures
+      - name: Install, upgrade and roll back in isolation
+        run: npm run verify:install-switch
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows-packages
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            dist/My-Mate-ADE-*-Windows-x64.zip
+            dist/My-Mate-ADE-*-Windows-x64.zip.sha256
+            dist/My-Mate-ADE-*-Windows-x64-Setup.exe
+            dist/My-Mate-ADE-*-Windows-x64-Setup.exe.sha256
+
+  macos:
+    name: macOS portable package (Apple Silicon)
+    needs: android
+    outputs:
+      proof: ${{ steps.apple.outputs.digest }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Import Apple Developer ID certificate
+        env:
+          APPLE_CERT_P12_B64: ${{ secrets.APPLE_CERT_P12_B64 }}
+          APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+        run: |
+          trap 'rm -f "$RUNNER_TEMP/cert.p12"' EXIT
+          set -euo pipefail
+          test -n "$APPLE_CERT_P12_B64"
+          test -n "$APPLE_CERT_PASSWORD"
+          KEYCHAIN="$RUNNER_TEMP/ade-build.keychain-db"
+          KEYCHAIN_PASS="$(uuidgen)"
+          security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
+          echo "$APPLE_CERT_P12_B64" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -P "$APPLE_CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASS" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN"
+          rm -f "$RUNNER_TEMP/cert.p12"
+      - uses: actions/download-artifact@v4
+        if: needs.android.outputs.flavor != ''
+        with:
+          name: android-companion
+          path: dist
+      - name: Package macOS
+        env:
+          MY_MATE_ADE_BUNDLE_APK: ${{ needs.android.outputs.flavor }}
+          APPLE_SIGN_IDENTITY: ${{ secrets.APPLE_SIGN_IDENTITY }}
+          APPLE_ID: ${{ secrets.APPLE_ID }}
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+          APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
+        run: node scripts/package-unix.mjs --public --require-sign --require-notarization
+      - name: Verify the final Mac archive and Gatekeeper assessment
+        id: apple
+        env:
+          APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
+        run: node scripts/verify-macos-release.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos-package
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            dist/My-Mate-ADE-*-macOS-arm64.zip
+            dist/My-Mate-ADE-*-macOS-arm64.zip.sha256
+            dist/macos-publisher.json
+
+      - name: Clean up temporary macOS keychain
+        if: always()
+        run: |
+          security delete-keychain "$RUNNER_TEMP/ade-build.keychain-db" || true
+          rm -f "$RUNNER_TEMP/ade-build.keychain-db" "$RUNNER_TEMP/cert.p12"
+
+  linux:
+    name: Linux portable package (x64)
+    needs: android
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        if: needs.android.outputs.flavor != ''
+        with:
+          name: android-companion
+          path: dist
+      - name: Package Linux
+        env:
+          MY_MATE_ADE_BUNDLE_APK: ${{ needs.android.outputs.flavor }}
+        run: node scripts/package-unix.mjs --public
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux-package
+          retention-days: 1
+          if-no-files-found: error
+          compression-level: 0
+          path: |
+            dist/My-Mate-ADE-*-Linux-x64.tar.gz
+            dist/My-Mate-ADE-*-Linux-x64.tar.gz.sha256
+
+  android:
+    name: Android release APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      flavor: ${{ steps.build.outputs.flavor }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - run: npm ci
+      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - name: Build APK
+        id: build
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_B64 }}
+          ANDROID_RELEASE_KEYSTORE_PASS: ${{ secrets.ANDROID_RELEASE_KEYSTORE_PASS }}
+          ANDROID_RELEASE_KEY_ALIAS: ${{ secrets.ANDROID_RELEASE_KEY_ALIAS }}
+          ANDROID_RELEASE_KEY_PASS: ${{ secrets.ANDROID_RELEASE_KEY_PASS }}
+          ANDROID_RELEASE_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+        run: |
+          v=$(node -p "require('./package.json').version")
+          test "v$v" = "$GITHUB_REF_NAME"
+          test -n "$RELEASE_KEYSTORE_B64"
+          test -n "$ANDROID_RELEASE_CERT_SHA256"
+          umask 077
+          mkdir -p ~/.android
+          trap 'rm -f ~/.android/release.keystore' EXIT
+          echo "$RELEASE_KEYSTORE_B64" | base64 -d > ~/.android/release.keystore
+          ANDROID_RELEASE_KEYSTORE="$HOME/.android/release.keystore" node scripts/build-android.mjs --release
+          echo "flavor=release" >> "$GITHUB_OUTPUT"
+          echo "apk=dist/My-Mate-ADE-$v-release.apk" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v4
+        if: steps.build.outputs.flavor != ''
+        with:
+          name: android-companion
+          if-no-files-found: error
+          retention-days: 1
+          path: |
+            ${{ steps.build.outputs.apk }}
+            ${{ steps.build.outputs.apk }}.sha256
+
+  manifests:
+    name: Verified package manifests & SHA256SUMS
+    needs: [windows, macos, linux, android]
+    permissions:
+      contents: write
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - name: Install Android verifier
+        shell: pwsh
+        run: '& "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "build-tools;35.0.0"'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          pattern: "{android-companion,windows-packages,macos-package,linux-package}"
+          merge-multiple: true
+      - name: Verify all artifacts before changing the generated packaging files
+        shell: bash
+        env:
+          WINDOWS_CERT_SHA256: ${{ vars.WINDOWS_CERT_SHA256 }}
+          ANDROID_RELEASE_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+          MY_MATE_ADE_GITHUB_REPO: ${{ github.repository }}
+          ADE_MAC_PROOF_SHA256: ${{ needs.macos.outputs.proof }}
+        run: |
+          set -euo pipefail
+          npm run sdk:pack
+          git diff --exit-code HEAD
+          node -e "import('./scripts/build-release.mjs').then(m => m.writeReleaseManifest(undefined,{requirePublishers:true}))"
+          node scripts/generate-manifests.mjs --sha-dir dist --strict --require-android
+          npm run release:public-check
+      - name: Create a draft only after all verification passes
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v="$(node -p "require('./package.json').version")"
+          test "v$v" = "$GITHUB_REF_NAME"
+          gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
+            --title "My Mate ADE $GITHUB_REF_NAME" \
+            --notes "See CHANGELOG.md. Windows and Android publisher certificates, Apple signing and notarization verified. Check platform notes before publishing." \
+            dist/My-Mate-ADE-"$v"-Windows-x64{.zip,-Setup.exe}{,.sha256} \
+            dist/My-Mate-ADE-"$v"-{Linux-x64.tar.gz,macOS-arm64.zip,release.apk}{,.sha256} \
+            dist/my-mate-ade-sdk-"$v".tgz{,.sha256} dist/macos-publisher.json \
+            dist/SHA256SUMS.txt dist/release-manifest.json dist/release-manifest-"$v".json \
+            packaging/scoop/my-mate-ade.json packaging/winget/MyMate.ADE.yaml packaging/homebrew/my-mate-ade.rb

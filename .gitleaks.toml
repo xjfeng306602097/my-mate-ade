@@ -1,0 +1,15 @@
+title = "my-mate-ade"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Fake credentials used as fixtures in unit tests"
+paths = ['''^test/''']
+regexes = [
+  '''sk-0123456789secret''',
+  '''abcdefgh12345''',
+  '''sk-(?:fake|test|demo|example|secret|12345)[A-Za-z0-9_-]*''',
+  '''ghp_(?:fake|test|secret)[A-Za-z0-9_]*''',
+  '''AIza(?:Fake|SyFake)[A-Za-z0-9_-]*''',
+]

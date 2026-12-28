@@ -1,0 +1,130 @@
+@import "./vendor/xterm.css";
+
+#terminal-dialog {
+  width: min(1080px, 96vw);
+  height: min(860px, 92dvh, var(--term-height, 92vh));
+  max-height: 100%;
+  max-width: 100%;
+  padding: 0;
+  overflow: hidden;
+  background: #171923;
+  color: #e8ebf4;
+  border: 1px solid #323441;
+}
+#terminal-dialog[open] { display: flex; flex-direction: column; }
+.term-docked {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  overflow: hidden;
+  background: #171923;
+  color: #e8ebf4;
+}
+.term-head, .term-keys, .term-line, .term-confirm {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 8px 14px;
+  background: #202330;
+}
+.term-head { border-bottom: 1px solid #323441; }
+.term-tabs {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex: none;
+  padding: 6px 14px;
+  background: #1a1d28;
+  border-bottom: 1px solid #2b2e3d;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.term-tab {
+  min-height: 30px !important;
+  padding: 4px 10px;
+  border-radius: 7px;
+  background: #272b3a;
+  color: #b9bdcd;
+  font-size: 12.5px !important;
+}
+.term-tab[aria-selected="true"] {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 550;
+}
+.term-tab-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #898fa2;
+  display: inline-block;
+}
+.term-tab-dot.live { background: #64d7b3; }
+.term-add-tab {
+  min-height: 30px !important;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: #232635;
+  color: #c8c2ff;
+  font-size: 12px !important;
+}
+.term-send-agent {
+  background: #303444;
+  color: #d6d2ff;
+  border-radius: 7px;
+}
+.term-info { flex: 1; min-width: 0; }
+.term-info > * { display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.term-info strong { font-weight: 600; }
+.term-info span { color: #b9bdcd; font-size: 12px; font-variant-numeric: tabular-nums; }
+.term-info span::before {
+  content: ""; display: inline-block; width: 7px; height: 7px;
+  border-radius: 50%; background: #898fa2; margin-right: 6px;
+}
+.term-info span.live::before { background: #64d7b3; }
+:is(#terminal-dialog, .term-docked) button { min-height: 38px; font-size: 13px; gap: 5px; white-space: nowrap; flex: none; color: inherit; }
+:is(#terminal-dialog, .term-docked) button:hover:not(:disabled) { background: #424657; }
+.term-docked .term-head { padding: 6px 10px; }
+.term-docked .term-tabs { padding: 4px 10px; }
+.term-docked button { min-height: 32px; font-size: 12.5px; padding-inline: 8px; }
+.term-stop, .term-end { color: #ffaaa9; }
+.term-confirm, .term-note { font-size: 13px; background: #413339; color: #ffe5df; }
+.term-confirm span { flex: 1; }
+.term-note { padding: 10px 14px; overflow-wrap: anywhere; }
+.term-stage { flex: 1; min-height: 0; padding: 10px 6px 8px 14px; overflow: hidden; }
+.term-host { width: 100%; height: 100%; }
+.term-host .xterm { height: 100%; }
+.term-keys {
+  border-top: 1px solid #323441;
+  overflow-x: auto;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+  padding-block: 7px max(7px, env(safe-area-inset-bottom));
+}
+.term-keys button, .term-line button, .term-close, .term-reopen {
+  background: #303444; border-radius: 7px; min-width: 39px;
+}
+.term-keys button[aria-expanded=true], .term-line button, .term-reopen { background: var(--accent); color: white; }
+.term-line { padding-top: 0; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+.term-line input {
+  flex: 1; min-height: 40px; padding: 6px 9px; font: 16px/1.4 Consolas, monospace;
+  border: 1px solid #454758; border-radius: 7px;
+}
+@media (max-width: 680px), (max-height: 540px) {
+  #terminal-dialog {
+    width: 100%; height: var(--term-height, 100dvh); border-radius: 0;
+    border: 0; margin: 0; position: fixed; inset: 0 0 auto;
+  }
+  .term-head { padding: max(6px, env(safe-area-inset-top)) 8px 6px 12px; }
+  .term-stage { padding: 8px 0 4px 7px; }
+  .term-keys, .term-line, .term-confirm { padding-inline: 7px; gap: 4px; }
+  #terminal-dialog button { min-width: 40px; min-height: 40px; padding-inline: 9px; }
+}
+
+.term-rename:not([hidden]) { display: flex; padding: 6px 12px; gap: 6px; background: #202330; }
+.term-rename input { flex: 1; min-width: 0; font-size: 16px; border-radius: 6px; border: 1px solid #929ab4; }
+.term-rename button, .term-rename-toggle { border-radius: 7px; padding: 4px 8px; background: #303444; }
+.term-tab { max-width: 16em; overflow: hidden; text-overflow: ellipsis; }

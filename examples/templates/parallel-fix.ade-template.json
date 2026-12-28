@@ -1,0 +1,79 @@
+{
+  "format": "ade.playbook/v1",
+  "publication": {
+    "version": "1.0.0",
+    "author": "My Mate ADE",
+    "tags": [
+      "修复",
+      "并行",
+      "验收"
+    ]
+  },
+  "playbook": {
+    "schema_version": 1,
+    "id": "parallel-fix",
+    "name": "确认后并行修复与回归",
+    "description": "适合源代码在 src/、测试在 test/ 的项目。先确认复现与边界，再分开改动并核验。",
+    "default_mode": "strict",
+    "reviewPolicy": "key",
+    "parallelWrites": true,
+    "acceptance_criteria": [
+      {
+        "id": "scope",
+        "title": "源码范围符合审批要求且保留既有调用方式",
+        "node_id": "fix"
+      },
+      {
+        "id": "regression",
+        "title": "回归测试能区分修复前后的行为，且原断言保留",
+        "node_id": "test"
+      }
+    ],
+    "nodes": [
+      {
+        "id": "repro",
+        "name": "复现与范围确认",
+        "kind": "inspect",
+        "depends_on": [],
+        "review_after": true,
+        "instruction": "阅读原始行为、最小复现、验收条件与失败分支。列出会改动的路径。若项目不采用 src/ 和 test/ 目录，请明确请求调整模板并停止。"
+      },
+      {
+        "id": "fix",
+        "name": "实现修复",
+        "kind": "write",
+        "depends_on": [
+          "repro"
+        ],
+        "write_scope": [
+          "src/"
+        ],
+        "instruction": "根据获批方案只修改 src/ 中最少的相关文件，保留兼容性。报告行为变化和证据。"
+      },
+      {
+        "id": "test",
+        "name": "补充回归",
+        "kind": "write",
+        "depends_on": [
+          "repro"
+        ],
+        "write_scope": [
+          "test/"
+        ],
+        "instruction": "只在 test/ 下补充能复现旧行为且覆盖失败和正常路径的测试。保留原断言。"
+      },
+      {
+        "id": "verify",
+        "name": "核对合并结果",
+        "kind": "inspect",
+        "depends_on": [
+          "fix",
+          "test"
+        ],
+        "review_after": true,
+        "instruction": "只读核查集成结果与验收条件，给出测试命令、已有证据和仍需确认的路径。没有运行记录时标为未验证。"
+      }
+    ]
+  },
+  "sha256": "8929bb3b8e402134e8496cebb8aa0725a206696235b713807fb04b82cc9489d4"
+}

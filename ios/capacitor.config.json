@@ -1,0 +1,22 @@
+{
+  "appId": "com.mymate.ade",
+  "appName": "My Mate ADE",
+  "webDir": "www",
+  "backgroundColor": "#ffffff",
+  "server": {
+    "iosScheme": "capacitor",
+    "hostname": "localhost",
+    "allowNavigation": []
+  },
+  "ios": {
+    "scheme": "MyMateADE",
+    "contentInset": "automatic",
+    "scrollEnabled": true,
+    "limitsNavigationsToAppBoundDomains": false
+  },
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

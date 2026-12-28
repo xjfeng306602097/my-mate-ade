@@ -1,0 +1,29 @@
+{
+  "version": "1.0.0",
+  "description": "Local agent sessions and DAG workflows",
+  "homepage": "https://github.com/xjfeng306602097/my-mate-ade",
+  "license": "Apache-2.0",
+  "architecture": {
+    "64bit": {
+      "url": "https://github.com/xjfeng306602097/my-mate-ade/releases/download/v1.0.0/My-Mate-ADE-1.0.0-Windows-x64.zip",
+      "hash": "0000000000000000000000000000000000000000000000000000000000000000"
+    }
+  },
+  "bin": [
+    "ade.exe"
+  ],
+  "shortcuts": [
+    [
+      "My Mate ADE.exe",
+      "My Mate ADE"
+    ]
+  ],
+  "checkver": "github",
+  "autoupdate": {
+    "architecture": {
+      "64bit": {
+        "url": "https://github.com/xjfeng306602097/my-mate-ade/releases/download/v$version/My-Mate-ADE-$version-Windows-x64.zip"
+      }
+    }
+  }
+}

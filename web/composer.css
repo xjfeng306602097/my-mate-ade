@@ -1,0 +1,297 @@
+.prompt-warning { color:var(--danger); font-size:12px; line-height:1.5; padding:3px 4px; overflow-wrap:anywhere; }
+body:not(.compact-composer) .agent-input { container-type:inline-size; }
+body:not(.compact-composer) .agent-input .composer-bar {
+  display:flex;
+  flex-wrap:wrap;
+  align-items:center;
+  gap:6px;
+  padding-top:4px;
+}
+body:not(.compact-composer) .agent-input .composer-bar > :not(.project):not(.model-btn) {
+  flex:none;
+}
+body:not(.compact-composer) .agent-input .composer-bar .space { display:none; }
+body:not(.compact-composer) .agent-input .composer-bar .counter:empty { display:none; }
+body:not(.compact-composer) .agent-input .composer-bar :is(.counter:not(:empty), .queue-steer:not([hidden]), .interrupt:not([hidden]), .submit:not([hidden])) {
+  margin-left:auto;
+}
+body:not(.compact-composer) .agent-input .composer-bar :is(.counter:not(:empty), .queue-steer:not([hidden]), .interrupt:not([hidden])) ~ :is(.queue-steer, .interrupt, .submit) {
+  margin-left:0;
+}
+.agent-input .composer-bar :is(.model-btn,.project,.turn-option) {
+  display:inline-flex; align-items:center; padding:5px 8px; min-height:32px; min-width:0; gap:5px; font-size:12.5px; white-space:nowrap;
+}
+.agent-input .composer-bar .project { flex:0 1 auto; max-width:min(220px, 46%); }
+.agent-input .composer-bar .model-btn { flex:0 1 auto; max-width:min(240px, 54%); }
+.agent-input .model-btn small { display:none; }
+.turn-option { color:var(--muted); white-space:nowrap; }
+.turn-option svg { flex:none; }
+.turn-option span { overflow:hidden; text-overflow:ellipsis; }
+.chrome-report .prose { white-space:pre-wrap; overflow-wrap:anywhere; }
+.elevated, .turn-option.elevated { color:#b14a2a; }
+.option-choices, .insert-choices { display:grid; gap:4px; margin-top:18px; }
+.option-choice, .insert-choices button, .input-suggest button {
+  width:100%; justify-content:flex-start; gap:10px; text-align:left; padding:11px 12px;
+}
+.option-choice > span,.input-suggest button > span { min-width:0; flex:1; display:grid; gap:3px; }
+.option-choice svg,.input-suggest button svg { flex:none; }
+.option-choice strong,.input-suggest strong { font-weight:550; }
+.option-choice small,.input-suggest small,.option-hint { color:var(--muted); font-size:12px; line-height:1.5; overflow-wrap:anywhere; }
+.option-choice[aria-pressed=true], .input-suggest button[aria-selected=true] { color:var(--accent); background:var(--wash); }
+.option-hint { padding:12px; }
+.input-suggest {
+  position:fixed; z-index:40; padding:5px; background:var(--surface,#fff);
+  border:1px solid var(--line); box-shadow:0 7px 30px #1a164721; border-radius:14px;
+  width:min(426px,calc(100vw - 16px)); overflow-y:auto; overscroll-behavior:contain; scrollbar-width:thin;
+}
+.input-suggest button { min-height:40px; padding:8px 10px; font-size:13px; }
+.input-suggest :is(small,strong) { overflow:hidden; white-space:nowrap; text-overflow:ellipsis; }
+.input-suggest em { color:var(--muted); font-size:11px; font-style:normal; }
+.input-suggest p { padding:10px; font-size:13px; color:var(--muted); }
+@container (max-width: 560px) {
+  .agent-input .composer-bar { gap:5px 6px; }
+  .agent-input .composer-bar .project { max-width:min(200px, 100%); }
+  .agent-input .composer-bar .model-btn { max-width:min(220px, 100%); }
+  .agent-input .composer-bar :is(.turn-option,.model-btn,.project) { padding-inline:6px; font-size:12px; gap:4px; }
+}
+@container (max-width: 420px) {
+  .agent-input .composer-bar .turn-option svg:last-child { display:none; }
+}
+
+/* The compact agent sheet owns project, effort and permission selection.
+   Reuse the live textarea across resize and streaming. */
+.compact-composer .agent-input {
+  display:grid;
+  grid-template-columns:minmax(0,1fr);
+  row-gap:5px;
+  padding:13px 8px 8px;
+  border-radius:22px;
+  border-color:var(--line);
+  background:var(--layer,#fafafa);
+  box-shadow:none;
+}
+.compact-composer .agent-input:focus-within { border-color:var(--accent); }
+.composer.drag-over { border-color:var(--accent); background:var(--wash); }
+.composer.elevated-mode {
+  border-color:#d97706 !important;
+  box-shadow:0 0 0 3px #d9770624;
+}
+.mode-capsule, .composer-flow-seg {
+  flex:none;
+  display:inline-flex; align-items:center; gap:2px; padding:2px;
+  border-radius:999px; background:var(--bg); border:1px solid var(--line);
+  max-width:100%;
+}
+.mode-capsule button, .composer-flow-seg button {
+  flex:none;
+  min-height:28px; padding:3px 9px; border-radius:999px; font-size:12px;
+  line-height:1.2; color:var(--muted); white-space:nowrap;
+}
+.mode-capsule button[aria-pressed="true"], .composer-flow-seg button[aria-pressed="true"] {
+  background:var(--surface,#fff); color:var(--accent); font-weight:600; box-shadow:0 1px 2px #00000014;
+}
+.mode-capsule button.tier-full[aria-pressed="true"] {
+  background:#fef3c7; color:#b45309;
+}
+.mode-capsule + .turn-option[data-do="mode"] { padding-inline:6px; gap:2px; }
+.mode-capsule + .turn-option[data-do="mode"] > span { display:none; }
+.ctx-chip { padding-left:4px; border-color:#c7c3f4; }
+.ctx-chip-open {
+  display:inline-flex; align-items:center; gap:4px; padding:0 4px; min-height:20px;
+  background:transparent; border:0; font:inherit; color:inherit; cursor:pointer; max-width:200px;
+}
+.ctx-chip-open b { font-weight:600; }
+.ctx-gh-action {
+  cursor:pointer; border-color:var(--accent); color:var(--accent); font-weight:600;
+}
+.playbook-cards {
+  display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:8px;
+  width:100%; margin:12px 0 6px;
+}
+.pb-card {
+  display:flex; flex-direction:column; align-items:flex-start; gap:4px; text-align:left;
+  padding:10px 12px; border-radius:12px; border:1px solid var(--line); background:var(--surface,#fff);
+}
+.pb-card:hover { border-color:var(--accent); background:var(--wash); }
+.pb-card strong { display:inline-flex; align-items:center; gap:6px; font-size:13px; color:var(--ink); }
+.pb-card small { font-size:11.5px; color:var(--muted); line-height:1.4; }
+.composer-attachments:not([hidden]) {
+  display:flex; flex-wrap:wrap; gap:6px; padding:2px 4px 8px;
+}
+.compact-composer .composer-attachments:not([hidden]) {
+  max-height:96px; overflow-y:auto; overscroll-behavior:contain;
+}
+.att-chip {
+  display:inline-flex; align-items:center; gap:5px; max-width:240px; overflow:hidden;
+  padding:3px 6px 3px 9px; border-radius:999px; font-size:12px; line-height:1.3;
+  background:var(--wash,#f3f3fb); border:1px solid var(--line); color:var(--ink);
+}
+.att-chip.att-image { padding-left:4px; border-radius:12px; }
+.att-chip.uploading { opacity:0.75; border-style:dashed; }
+.att-chip-open {
+  display:inline-flex; align-items:center; justify-content:flex-start; gap:5px; min-width:0; min-height:0;
+  overflow:hidden; padding:0; border:0; background:transparent; font:inherit; color:inherit;
+  cursor:pointer; text-align:left;
+}
+button.att-chip-open:not(:disabled):hover { background:transparent; color:var(--accent); }
+.att-thumb {
+  width:24px; height:24px; border-radius:6px; object-fit:cover; flex:none;
+  background:var(--surface,#fff); border:1px solid var(--line); display:block;
+}
+.compact-composer .att-thumb { width:28px; height:28px; }
+.att-chip svg { flex:none; color:var(--accent); }
+.att-chip .att-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:500; }
+.att-chip small { flex:none; color:var(--muted); font-size:11px; }
+.att-chip .att-remove {
+  flex:none; width:20px; height:20px; min-height:0; padding:0; border:0; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+  background:rgba(15,23,42,0.06); color:var(--muted); font-size:14px; font-weight:600; line-height:1; cursor:pointer;
+}
+.compact-composer .att-chip .att-remove { width:26px; height:26px; font-size:16px; }
+.att-chip button.att-remove:not(:disabled):hover { background:#fee2e2; color:#b91c1c; }
+.att-clear {
+  display:inline-flex; align-items:center; gap:4px; min-height:28px;
+  padding:3px 9px; border-radius:999px; font-size:12px; line-height:1.3;
+  background:transparent; border:1px dashed var(--line); color:var(--muted); cursor:pointer;
+}
+button.att-clear:not(:disabled):hover { background:#fee2e2; border-color:#fca5a5; color:#b91c1c; }
+
+.file-picker { display:flex; flex-direction:column; gap:8px; margin-top:10px; }
+.file-picker-search .field { width:100%; margin:0; }
+.file-picker-bar { display:flex; align-items:center; justify-content:space-between; gap:8px; font-size:12.5px; color:var(--muted); }
+.file-picker-bar .quiet { min-height:30px; padding:4px 10px; font-size:12.5px; }
+.file-picker-selected:not([hidden]) {
+  display:flex; flex-wrap:wrap; gap:5px; max-height:76px; overflow-y:auto; overscroll-behavior:contain;
+}
+.fp-chip {
+  display:inline-flex; align-items:center; gap:4px; max-width:190px;
+  padding:2px 6px 2px 9px; border-radius:999px; font-size:12px;
+  background:var(--wash,#f3f3fb); border:1px solid var(--line); color:var(--accent);
+}
+.fp-chip span { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fp-chip button {
+  flex:none; width:20px; height:20px; min-height:0; padding:0; border:0; border-radius:50%;
+  background:transparent; color:var(--muted); font-size:14px; line-height:1;
+}
+.file-picker-list {
+  display:grid; gap:4px; max-height:min(360px,46dvh); overflow-y:auto; overscroll-behavior:contain;
+}
+.file-picker-item {
+  width:100%; display:flex; align-items:center; gap:10px; text-align:left;
+  padding:9px 10px; min-height:44px; border-radius:10px;
+  border:1px solid transparent; background:transparent;
+}
+.file-picker-item[aria-selected="true"] {
+  background:var(--wash,#f3f3fb); border-color:var(--accent); color:var(--ink);
+}
+.fp-check {
+  flex:none; width:20px; height:20px; border-radius:6px; border:1.5px solid var(--line);
+  display:inline-flex; align-items:center; justify-content:center; color:transparent; background:var(--surface,#fff);
+}
+.file-picker-item[aria-selected="true"] .fp-check {
+  background:var(--accent); border-color:var(--accent); color:#fff;
+}
+.fp-meta { min-width:0; flex:1; display:grid; gap:2px; }
+.fp-meta strong { font-weight:550; font-size:13.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.fp-meta small { color:var(--muted); font-size:11.5px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.file-picker-note { margin:0; padding:6px 4px; font-size:12.5px; color:var(--muted); }
+.file-picker-actions { margin-top:6px; }
+/* Keep the optional routing suggestion in its own row, outside the controls. */
+.compact-composer .agent-input .composer-bar {
+  display:flex; align-items:center; gap:2px; margin-top:0;
+}
+/* A suggestion can appear, wrap or disappear with each edit. Keep the
+   touch targets above it so the send button stays under the same finger. */
+.compact-composer .agent-input .tm-suggestion { order:1; }
+.compact-composer .agent-input #prompt { padding-inline:9px; line-height:1.55; }
+.compact-composer .agent-input .composer-bar :is(.project,.turn-option,.mode-capsule,.composer-flow-seg,.space,.counter) { display:none; }
+.compact-composer .agent-input .queue-steer { min-height:44px; padding-inline:8px; }
+.compact-composer .agent-input :is(.square,.submit,.interrupt) {
+  flex:none; width:44px; height:44px; padding:0; border-radius:50%;
+}
+.compact-composer .agent-input .square { color:var(--ink); }
+.compact-composer .agent-input .square svg { width:21px; height:21px; }
+.compact-composer .agent-input .submit:disabled { background:var(--line); color:var(--muted); }
+.compact-composer .agent-input .composer-bar .model-btn {
+  margin-right:auto; max-width:100%; min-height:44px;
+  padding:6px 4px; gap:6px; border-radius:12px;
+  font-size:15px; font-weight:500; color:var(--subtle-ink,#5e626c); background:transparent;
+}
+.compact-composer .agent-input .model-btn .mark { width:19px; height:19px; }
+.compact-composer .agent-input .composer-bar .model-btn.elevated {
+  color:var(--warning,#a64916); background:var(--warning-bg,#fff2db);
+}
+.compact-composer .agent-input .model-btn.elevated > svg:last-child { display:none; }
+.compact-composer .agent-input .model-btn.elevated::after {
+  content:"Full access"; flex:none; font-size:11px; font-weight:600;
+}
+@media (max-width: 440px) {
+  .compact-composer .agent-input .composer-bar .model-btn.elevated {
+    display:inline-grid; grid-template-columns:auto minmax(0,1fr);
+    justify-items:start; row-gap:0; padding:3px 6px; line-height:1.2;
+  }
+  .compact-composer .agent-input .model-btn.elevated > svg:first-child { grid-row:1 / 3; }
+}
+
+/* Keep the change count on the left and secondary actions easy to reach. */
+.compact-composer #chat-controls .chat-actions { flex-wrap:nowrap; gap:3px; margin:2px 0 5px; }
+.compact-composer .chat-actions #review-anchor { order:-2; }
+.compact-composer .chat-actions .space { order:-1; }
+.compact-composer #chat-controls .chat-actions > button {
+  flex:none; width:44px; height:44px; padding:0; border:0;
+  color:var(--muted); background:transparent; border-radius:50%;
+}
+.compact-composer #chat-controls .chat-actions > button > span { display:none; }
+.compact-composer #chat-controls .chat-actions:has(#review-anchor) > button[data-do] svg {
+  display:block; width:18px; height:18px;
+}
+.compact-composer #chat-controls .chat-actions #review-anchor .rv-badge {
+  min-width:44px; min-height:38px; padding:5px 11px; border-radius:20px;
+}
+.compact-composer #review-anchor .rv-counts b { font-size:13px; }
+.compact-composer #review-anchor .rv-counts { gap:6px; }
+.compact-composer #modal .model-choice {
+  min-height:46px; padding:10px; font-size:15px;
+}
+.compact-composer #modal .model-choice span { min-width:0; overflow-wrap:anywhere; }
+.compact-composer #modal .model-search { margin:12px 0 8px; padding:2px 4px 2px 10px; }
+.compact-composer #modal .model-search .square { flex:none; width:44px; height:44px; }
+.compact-composer #modal .model-search input { font-size:16px; }
+@media (max-height: 500px) {
+  .compact-composer .agent-input { padding-block:7px 6px; row-gap:2px; }
+  /* Android resizes the WebView for the keyboard. Use the remaining space
+     for the draft, without recentering the page when a suggestion appears. */
+  .compact-composer .landing:has(.agent-input) {
+    align-items:flex-start;
+    padding-block:8px;
+  }
+  .compact-composer .landing:has(.agent-input) .emblem { display:none; }
+  .compact-composer .landing .agent-input #prompt {
+    min-height:clamp(3.1em,20dvh,88px);
+    max-height:22dvh;
+  }
+  .compact-composer .landing .agent-input .composer-attachments:not([hidden]) {
+    max-height:max(44px,14dvh);
+  }
+}
+/* Also cover WebViews that leave layout height unchanged under the IME. */
+.ime-overlay #shell {
+  position:fixed;
+  inset-inline:0;
+  top:var(--ime-top);
+  height:var(--ime-height);
+}
+.ime-short.compact-composer .landing:has(.agent-input) {
+  align-items:flex-start;
+  padding-block:8px;
+}
+.ime-short .landing .emblem, .ime-short .landing .onboarding-bar { display:none; }
+.ime-short.compact-composer .landing .agent-input #prompt {
+  min-height:clamp(3.1em,calc(var(--ime-height) * .20),88px);
+  max-height:calc(var(--ime-height) * .22);
+}
+.ime-short .chat-bottom #prompt { min-height:30px; max-height:calc(var(--ime-height) * .2); }
+.ime-short .chat-bottom #chat-controls > .actions { display:none; }
+.ime-short .chat-bottom .chat-recovery { max-height:max(54px,calc(var(--ime-height) * .2)); align-items:flex-start; }
+.ime-short .agent-input .composer-attachments:not([hidden]) { max-height:max(44px,calc(var(--ime-height) * .14)); }
+.ime-short .chat-bottom.reading { margin-bottom:4px; }

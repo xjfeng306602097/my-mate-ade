@@ -1,0 +1,50 @@
+name: Bug report / 问题反馈
+description: Something does not work as expected
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **Security issues must NOT be filed here** — use Security → Report a vulnerability.
+        Do not paste pairing links, QR codes, relay tokens or API keys.
+  - type: input
+    id: version
+    attributes:
+      label: Version
+      description: Desktop version (Settings or package.json) and Android app version if relevant
+      placeholder: "desktop 1.0.0 / android 1.0.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Platform
+      multiple: true
+      options: [Windows desktop, Android app, Phone browser, Self-hosted relay, Hosted relay, Other]
+    validations:
+      required: true
+  - type: dropdown
+    id: agent
+    attributes:
+      label: Agent
+      multiple: true
+      options: [Codex, Claude Code, Gemini CLI, Antigravity, Not agent related]
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      placeholder: "1. ...\n2. ...\n3. ..."
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected vs actual behavior
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / screenshots
+      description: Redact paths, tokens and personal data.
+      render: text
