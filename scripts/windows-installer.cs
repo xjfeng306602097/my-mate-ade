@@ -28,6 +28,27 @@ internal static class NativeMethods
         uint uTimeout,
         out UIntPtr lpdwResult);
 
+    [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    internal static extern uint GetLongPathName(string shortPath, StringBuilder longPath, uint bufferSize);
+
+    internal static string NormalizeLongPath(string path)
+    {
+        string full = Path.GetFullPath(path);
+        try
+        {
+            StringBuilder sb = new StringBuilder(1024);
+            uint len = GetLongPathName(full, sb, (uint)sb.Capacity);
+            if (len >= sb.Capacity)
+            {
+                sb = new StringBuilder((int)len + 1);
+                len = GetLongPathName(full, sb, (uint)sb.Capacity);
+            }
+            if (len > 0 && len < sb.Capacity) return sb.ToString();
+        }
+        catch { }
+        return full;
+    }
+
     internal static void BroadcastEnvironmentChange()
     {
         try
@@ -74,20 +95,30 @@ internal static class InstallerShared
         {
             return found;
         }
-        string prefix = Path.GetFullPath(targetDir).TrimEnd('\\') + "\\";
+        string prefix = NativeMethods.NormalizeLongPath(targetDir).TrimEnd('\\') + "\\";
         int selfId = Process.GetCurrentProcess().Id;
         foreach (Process proc in Process.GetProcesses())
         {
+            bool keep = false;
             try
             {
                 if (proc.Id == selfId) continue;
                 string file = proc.MainModule != null ? proc.MainModule.FileName : null;
-                if (!string.IsNullOrEmpty(file) && file.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                if (!string.IsNullOrEmpty(file))
                 {
-                    found.Add(proc);
+                    string normalized = NativeMethods.NormalizeLongPath(file);
+                    if (normalized.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+                    {
+                        found.Add(proc);
+                        keep = true;
+                    }
                 }
             }
             catch { }
+            finally
+            {
+                if (!keep) proc.Dispose();
+            }
         }
         return found;
     }
