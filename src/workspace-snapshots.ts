@@ -120,16 +120,22 @@ export class WorkspaceSnapshots {
     // waiting for another capture. A timestamp scan alone misses deletions.
     let guard: FSWatcher | undefined;
     let baseline: Map<string, string> | undefined;
+    let priorRemoved: Set<string> | undefined;
     const fail = () => { invalid ??= "无法持续监测项目变化，本轮文件快照不可用于回退。"; };
     try {
       guard = watch(root, { recursive: true, persistent: false }, (event, name) => {
         // Git may touch the refs and object directories on a read. Neither
         // participates in the worktree byte scan. Keep index and ignore rules.
         if (name && gitNoise.test(name)) return;
-        // macOS can coalesce a write from before watch() with later events.
-        // Defer known paths to the full comparison in seal(). Unknown paths,
-        // watcher errors and trees over the bound still fail closed.
-        if (name && baseline?.has(join(root, name))) return;
+        // macOS can coalesce a write or unlink from before watch() with later events.
+        // Defer known paths (and files already removed since the previous checkpoint)
+        // to the full comparison in seal(). Unknown paths, watcher errors and trees
+        // over the bound still fail closed.
+        if (name && baseline) {
+          const full = join(root, name);
+          if (baseline.has(full)) return;
+          if (priorRemoved?.has(full) && !lstatSync(full, { throwIfNoEntry: false })) return;
+        }
         // Recursive ReadDirectoryChangesW can emit a directory change for
         // access-time metadata during enumeration. Never ignore a rename,
         // an absent path, or a directory modified after the turn boundary.
@@ -174,8 +180,20 @@ export class WorkspaceSnapshots {
       // FSEvents may also deliver a deletion after the worker has finished.
       // Take the inventory before replyCompleted, while the guard is active.
       if (process.platform === "darwin" && job.monitored) {
-        try { baseline = projectStamps(root, true); }
-        catch { fail(); }
+        try {
+          baseline = projectStamps(root, true);
+          if (baseline) {
+            const prior = this.store.list(session, true).at(-1);
+            if (prior?.workspace_id === workspace) {
+              const removed = new Set<string>();
+              for (const rel of Object.keys(prior.files)) {
+                const full = join(root, ...rel.split("/"));
+                if (!baseline.has(full)) removed.add(full);
+              }
+              if (removed.size) priorRemoved = removed;
+            }
+          }
+        } catch { fail(); }
       }
     } catch (error) {
       close();

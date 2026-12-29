@@ -193,8 +193,9 @@ test("npm detection prepares locked dependencies offline without install hooks a
 
 test("a timed out service or an exited sibling tears down the entire lease and may be restarted",async t=>{
   const f=await setup(t),key=await f.add("timeout"),root=f.path(key);
-  // Simulate a wildcard listener on both loopback addresses without binding to the LAN.
-  writeFileSync(join(root,"server.cjs"),service+'\nhttp.createServer().listen(Number(env.PORT),"127.0.0.2")');
+  // Simulate a wildcard listener on another loopback address without binding to the LAN.
+  const secondaryLoopback = process.platform === "darwin" ? "::1" : "127.0.0.2";
+  writeFileSync(join(root,"server.cjs"),service+'\nhttp.createServer().listen(Number(env.PORT),'+JSON.stringify(secondaryLoopback)+')');
   await assert.rejects(f.start(key),/127.0.0.1/);
   writeFileSync(join(root,"ade.json"),config([{...services[0],health_path:"/bad"},services[1]],{timeout_ms:1800}));
   writeFileSync(join(root,"server.cjs"),service+'\nfs.writeFileSync(env.ADE_SERVICE+".port",env.PORT)');

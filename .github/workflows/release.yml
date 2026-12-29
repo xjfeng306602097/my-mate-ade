@@ -1,6 +1,8 @@
 name: Release
 
-# Version tags prepare signed drafts only. Publication remains a manual decision.
+# Version tags prepare release drafts only. Publication remains a manual decision.
+# When signing secrets are configured, full publisher signature/notarization checks
+# are strictly enforced; otherwise verified unsigned community archives are built.
 on:
   push:
     tags: ["v*.*.*"]
@@ -12,6 +14,8 @@ jobs:
   windows:
     name: Windows portable package
     needs: android
+    outputs:
+      signed: ${{ steps.pkg.outputs.signed }}
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
@@ -32,20 +36,33 @@ jobs:
           name: android-companion
           path: dist
       - uses: actions/setup-java@v4
+        if: needs.android.outputs.flavor != ''
         with:
           distribution: temurin
           java-version: 17
       - name: Install Android verifier
+        if: needs.android.outputs.flavor != ''
         shell: pwsh
         run: '& "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "build-tools;35.0.0"'
       - name: Package
+        id: pkg
         shell: pwsh
         env:
           MY_MATE_ADE_BUNDLE_APK: ${{ needs.android.outputs.flavor }}
           WINDOWS_CERT_PFX_B64: ${{ secrets.WINDOWS_CERT_PFX_B64 }}
           WINDOWS_CERT_PASSWORD: ${{ secrets.WINDOWS_CERT_PASSWORD }}
-        run: ./scripts/package-windows.ps1 -Public -RequireSign
+        run: |
+          $hasCert = (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_CERT_PFX_B64)) -and (-not [string]::IsNullOrWhiteSpace($env:WINDOWS_CERT_PASSWORD))
+          if ($hasCert) {
+            ./scripts/package-windows.ps1 -Public -RequireSign
+            "signed=true" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          } else {
+            Write-Output "No Windows Authenticode certificate configured; building verified unsigned community package."
+            ./scripts/package-windows.ps1 -Public
+            "signed=false" | Out-File -FilePath $env:GITHUB_OUTPUT -Append -Encoding utf8
+          }
       - name: Check signed installer, portable binaries and pinned APK before upload
+        if: steps.pkg.outputs.signed == 'true'
         env:
           WINDOWS_CERT_SHA256: ${{ vars.WINDOWS_CERT_SHA256 }}
           ANDROID_RELEASE_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
@@ -69,6 +86,7 @@ jobs:
     needs: android
     outputs:
       proof: ${{ steps.apple.outputs.digest }}
+      signed: ${{ steps.apple-cert.outputs.signed }}
     runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,11 +99,15 @@ jobs:
         env:
           APPLE_CERT_P12_B64: ${{ secrets.APPLE_CERT_P12_B64 }}
           APPLE_CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+        id: apple-cert
         run: |
+          if [ -z "$APPLE_CERT_P12_B64" ] || [ -z "$APPLE_CERT_PASSWORD" ]; then
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            echo "No Apple Developer ID certificate configured; building ad-hoc signed community archive."
+            exit 0
+          fi
           trap 'rm -f "$RUNNER_TEMP/cert.p12"' EXIT
           set -euo pipefail
-          test -n "$APPLE_CERT_P12_B64"
-          test -n "$APPLE_CERT_PASSWORD"
           KEYCHAIN="$RUNNER_TEMP/ade-build.keychain-db"
           KEYCHAIN_PASS="$(uuidgen)"
           security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN"
@@ -96,6 +118,7 @@ jobs:
           security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASS" "$KEYCHAIN"
           security list-keychains -d user -s "$KEYCHAIN"
           rm -f "$RUNNER_TEMP/cert.p12"
+          echo "signed=true" >> "$GITHUB_OUTPUT"
       - uses: actions/download-artifact@v4
         if: needs.android.outputs.flavor != ''
         with:
@@ -108,9 +131,15 @@ jobs:
           APPLE_ID: ${{ secrets.APPLE_ID }}
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
           APPLE_APP_PASSWORD: ${{ secrets.APPLE_APP_PASSWORD }}
-        run: node scripts/package-unix.mjs --public --require-sign --require-notarization
+        run: |
+          if [ "${{ steps.apple-cert.outputs.signed }}" = "true" ]; then
+            node scripts/package-unix.mjs --public --require-sign --require-notarization
+          else
+            node scripts/package-unix.mjs --public
+          fi
       - name: Verify the final Mac archive and Gatekeeper assessment
         id: apple
+        if: steps.apple-cert.outputs.signed == 'true'
         env:
           APPLE_TEAM_ID: ${{ secrets.APPLE_TEAM_ID }}
         run: node scripts/verify-macos-release.mjs
@@ -174,12 +203,30 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - name: Check Android release signing configuration
+        id: check
+        env:
+          RELEASE_KEYSTORE_B64: ${{ secrets.ANDROID_RELEASE_KEYSTORE_B64 }}
+          ANDROID_RELEASE_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
+        run: |
+          set -euo pipefail
+          v=$(node -p "require('./package.json').version")
+          test "v$v" = "$GITHUB_REF_NAME"
+          if [ -n "$RELEASE_KEYSTORE_B64" ] && [ -n "$ANDROID_RELEASE_CERT_SHA256" ]; then
+            echo "enabled=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "enabled=false" >> "$GITHUB_OUTPUT"
+            echo "Skipping signed Android release APK (ANDROID_RELEASE_KEYSTORE_B64 / ANDROID_RELEASE_CERT_SHA256 not configured)."
+          fi
       - uses: actions/setup-java@v4
+        if: steps.check.outputs.enabled == 'true'
         with:
           distribution: temurin
           java-version: 17
-      - run: npm ci
-      - run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
+      - if: steps.check.outputs.enabled == 'true'
+        run: npm ci
+      - if: steps.check.outputs.enabled == 'true'
+        run: '"$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "platforms;android-35" "build-tools;35.0.0"'
       - name: Build APK
         id: build
         env:
@@ -189,6 +236,11 @@ jobs:
           ANDROID_RELEASE_KEY_PASS: ${{ secrets.ANDROID_RELEASE_KEY_PASS }}
           ANDROID_RELEASE_CERT_SHA256: ${{ vars.ANDROID_RELEASE_CERT_SHA256 }}
         run: |
+          set -euo pipefail
+          if [ "${{ steps.check.outputs.enabled }}" != "true" ]; then
+            echo "flavor=" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
           v=$(node -p "require('./package.json').version")
           test "v$v" = "$GITHUB_REF_NAME"
           test -n "$RELEASE_KEYSTORE_B64"
@@ -221,10 +273,12 @@ jobs:
         with:
           fetch-depth: 0
       - uses: actions/setup-java@v4
+        if: needs.android.outputs.flavor == 'release'
         with:
           distribution: temurin
           java-version: 17
       - name: Install Android verifier
+        if: needs.android.outputs.flavor == 'release'
         shell: pwsh
         run: '& "$env:ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager.bat" "build-tools;35.0.0"'
       - uses: actions/setup-node@v4
@@ -239,6 +293,7 @@ jobs:
           pattern: "{android-companion,windows-packages,macos-package,linux-package}"
           merge-multiple: true
       - name: Verify all artifacts before changing the generated packaging files
+        id: verify
         shell: bash
         env:
           WINDOWS_CERT_SHA256: ${{ vars.WINDOWS_CERT_SHA256 }}
@@ -249,9 +304,17 @@ jobs:
           set -euo pipefail
           npm run sdk:pack
           git diff --exit-code HEAD
-          node -e "import('./scripts/build-release.mjs').then(m => m.writeReleaseManifest(undefined,{requirePublishers:true}))"
-          node scripts/generate-manifests.mjs --sha-dir dist --strict --require-android
-          npm run release:public-check
+          if [ "${{ needs.windows.outputs.signed }}" = "true" ] && [ "${{ needs.macos.outputs.signed }}" = "true" ] && [ "${{ needs.android.outputs.flavor }}" = "release" ]; then
+            echo "signed=true" >> "$GITHUB_OUTPUT"
+            node -e "import('./scripts/build-release.mjs').then(m => m.writeReleaseManifest(undefined,{requirePublishers:true}))"
+            node scripts/generate-manifests.mjs --sha-dir dist --strict --require-android
+            npm run release:public-check
+          else
+            echo "signed=false" >> "$GITHUB_OUTPUT"
+            node -e "import('./scripts/build-release.mjs').then(m => m.writeReleaseManifest(undefined,{requirePublishers:false}))"
+            node scripts/generate-manifests.mjs --sha-dir dist --strict
+            node scripts/audit-release-pack.mjs --release
+          fi
       - name: Create a draft only after all verification passes
         shell: bash
         env:
@@ -260,11 +323,38 @@ jobs:
           set -euo pipefail
           v="$(node -p "require('./package.json').version")"
           test "v$v" = "$GITHUB_REF_NAME"
+          assets=(
+            "dist/My-Mate-ADE-${v}-Windows-x64.zip"
+            "dist/My-Mate-ADE-${v}-Windows-x64.zip.sha256"
+            "dist/My-Mate-ADE-${v}-Windows-x64-Setup.exe"
+            "dist/My-Mate-ADE-${v}-Windows-x64-Setup.exe.sha256"
+            "dist/My-Mate-ADE-${v}-Linux-x64.tar.gz"
+            "dist/My-Mate-ADE-${v}-Linux-x64.tar.gz.sha256"
+            "dist/My-Mate-ADE-${v}-macOS-arm64.zip"
+            "dist/My-Mate-ADE-${v}-macOS-arm64.zip.sha256"
+            "dist/my-mate-ade-sdk-${v}.tgz"
+            "dist/my-mate-ade-sdk-${v}.tgz.sha256"
+            "dist/SHA256SUMS.txt"
+            "dist/release-manifest.json"
+            "dist/release-manifest-${v}.json"
+            "packaging/scoop/my-mate-ade.json"
+            "packaging/winget/MyMate.ADE.yaml"
+            "packaging/homebrew/my-mate-ade.rb"
+          )
+          for optional in \
+            "dist/My-Mate-ADE-${v}-release.apk" \
+            "dist/My-Mate-ADE-${v}-release.apk.sha256" \
+            "dist/macos-publisher.json"; do
+            if [ -f "$optional" ]; then
+              assets+=("$optional")
+            fi
+          done
+          if [ "${{ steps.verify.outputs.signed }}" = "true" ]; then
+            notes="See CHANGELOG.md. Windows and Android publisher certificates, Apple signing and notarization verified. Check platform notes before publishing."
+          else
+            notes="See CHANGELOG.md. Verified unsigned community build (SHA256SUMS.txt and reproducible build checks passed). Windows SmartScreen and macOS Gatekeeper warnings apply; mobile clients can use the built-in PWA or build the Android APK locally with npm run android."
+          fi
           gh release create "$GITHUB_REF_NAME" --draft --verify-tag \
             --title "My Mate ADE $GITHUB_REF_NAME" \
-            --notes "See CHANGELOG.md. Windows and Android publisher certificates, Apple signing and notarization verified. Check platform notes before publishing." \
-            dist/My-Mate-ADE-"$v"-Windows-x64{.zip,-Setup.exe}{,.sha256} \
-            dist/My-Mate-ADE-"$v"-{Linux-x64.tar.gz,macOS-arm64.zip,release.apk}{,.sha256} \
-            dist/my-mate-ade-sdk-"$v".tgz{,.sha256} dist/macos-publisher.json \
-            dist/SHA256SUMS.txt dist/release-manifest.json dist/release-manifest-"$v".json \
-            packaging/scoop/my-mate-ade.json packaging/winget/MyMate.ADE.yaml packaging/homebrew/my-mate-ade.rb
+            --notes "$notes" \
+            "${assets[@]}"

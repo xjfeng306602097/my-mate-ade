@@ -54,13 +54,37 @@ function probe(port:number,path:string,signal:AbortSignal) {
   });
 }
 // A service that ignores HOST and listens on all interfaces is reachable on
-// the second loopback address too. Reject it before reporting readiness.
-function wildcard(port:number,signal:AbortSignal) {
+// another loopback address too (127.0.0.2 on Linux/Windows, ::1 on dual-stack/macOS).
+// Reject it before reporting readiness.
+function probeLoopback(address:string,port:number,signal:AbortSignal) {
   return new Promise<boolean>(resolve=>{
-    const socket=createConnection({host:"127.0.0.2",port,signal});
+    const socket=createConnection({host:address,port,signal});
     const finish=(found:boolean)=>{socket.destroy();resolve(found);};
     socket.once("connect",()=>finish(true)).once("error",()=>finish(false));
     socket.setTimeout(250,()=>finish(false));
+  });
+}
+function wildcard(port:number,signal:AbortSignal) {
+  if (signal.aborted) return Promise.resolve(false);
+  const probes=process.platform==="darwin" ? ["::1","127.0.0.2"] : ["127.0.0.2","::1"];
+  const local=new AbortController();
+  const onAbort=()=>local.abort();
+  signal.addEventListener("abort",onAbort,{once:true});
+  return new Promise<boolean>(resolve=>{
+    let pending=probes.length, settled=false;
+    const done=(found:boolean)=>{
+      if (settled) return;
+      settled=true;
+      signal.removeEventListener("abort",onAbort);
+      local.abort();
+      resolve(found);
+    };
+    for (const address of probes) {
+      void probeLoopback(address,port,local.signal).then(found=>{
+        if (found) done(true);
+        else if (--pending===0) done(false);
+      });
+    }
   });
 }
 function verifyModules(root:string) {

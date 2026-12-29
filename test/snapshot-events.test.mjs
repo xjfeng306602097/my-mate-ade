@@ -12,7 +12,7 @@ import { WorkspaceSnapshots } from "../dist/workspace-snapshots.js";
 
 // Model FSEvents delivery independently of the host OS and its event timings.
 // Only intercept registration. The real Git worker scans and publishes the files.
-for (const scenario of ["late notification", "silent delete", "silent edit", "watch failure", "unknown path", "large tree"]) {
+for (const scenario of ["late notification", "late delete notification", "silent delete", "silent edit", "watch failure", "unknown path", "large tree"]) {
   test("macOS snapshot guard: " + scenario, async t => {
     const base = fs.realpathSync.native(fs.mkdtempSync(join(tmpdir(), "ade-events-")));
     const root = join(base, "repo"), data = join(base, "data");
@@ -27,10 +27,16 @@ for (const scenario of ["late notification", "silent delete", "silent edit", "wa
     execFileSync("git", ["init", "-q"], { cwd: root, windowsHide: true });
     const file = join(root, "report.txt");
     fs.writeFileSync(file, "turn");
+    const removed = join(root, "removed.txt");
+    const session = "ade_" + "9".repeat(64);
+    if (scenario === "late delete notification") {
+      fs.writeFileSync(removed, "before turn");
+      store.capture(session, 0, "project", root, false, Infinity, randomUUID());
+      fs.unlinkSync(removed);
+    }
     if (scenario === "large tree") {
       for (let i = 0; i < 257; i++) fs.writeFileSync(join(root, i + ".txt"), "");
     }
-    const session = "ade_" + "9".repeat(64);
     const watcher = new EventEmitter();
     watcher.close = () => watcher.removeAllListeners();
     const platform = Object.getOwnPropertyDescriptor(process, "platform");
@@ -46,13 +52,14 @@ for (const scenario of ["late notification", "silent delete", "silent edit", "wa
     }
     assert.equal(watcher.listenerCount("change"), 1);
     if (scenario === "late notification" || scenario === "large tree") watcher.emit("change", "rename", "report.txt");
+    if (scenario === "late delete notification") watcher.emit("change", "rename", "removed.txt");
     if (scenario === "silent delete") fs.unlinkSync(file);
     if (scenario === "silent edit") fs.writeFileSync(file, "external edit");
     if (scenario === "watch failure") watcher.emit("error", new Error("watch lost"));
     if (scenario === "unknown path") watcher.emit("change", "rename", "unknown.txt");
     await queue.drain("project");
     const [cp] = store.list(session);
-    assert.equal(cp.complete, scenario === "late notification", cp.degrade_reason);
+    assert.equal(cp.complete, scenario === "late notification" || scenario === "late delete notification", cp.degrade_reason);
     if (cp.complete) assert.ok(cp.files["report.txt"]);
   });
 }
