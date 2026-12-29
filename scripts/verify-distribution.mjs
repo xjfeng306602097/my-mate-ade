@@ -7,10 +7,14 @@ import buildFiles from "../src/build-files.cjs";
 import { checkPackagedBuild, clientInfo, clientScript, runtimeModules } from "./build-info.mjs";
 import { getReleaseArtifacts, readZipFileMap, verifyDualTargetParity } from "./build-release.mjs";
 
+const tarBin = process.platform === "win32"
+  ? join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe")
+  : "tar";
+
 // Read members without extracting them. A valid digest next to an old SDK is
 // insufficient when the host and SDK changed without a version bump.
 export function verifySdkArchive(repo, archive, version) {
-  const tar = (...args) => execFileSync("tar", args, {maxBuffer:1024*1024, windowsHide:true, timeout:15000});
+  const tar = (...args) => execFileSync(tarBin, args, {maxBuffer:1024*1024, windowsHide:true, timeout:15000});
   const members = tar("-tzf", archive).toString("utf8").split(/\r?\n/).filter(Boolean).sort();
   const expected = new Map([
     ["package/LICENSE", "LICENSE"], ["package/NOTICE", "NOTICE"], ["package/README.md", "sdk/README.md"],
@@ -32,7 +36,7 @@ export function verifySdkArchive(repo, archive, version) {
 
 function linuxRuntime(repo,archive) {
   const prefix="./resources/app/";
-  const tar=(args,limit)=>execFileSync("tar",args,{maxBuffer:limit,windowsHide:true,timeout:120000});
+  const tar=(args,limit)=>execFileSync(tarBin,args,{maxBuffer:limit,windowsHide:true,timeout:120000});
   // No archive member is extracted into the checkout. The stamp supplies
   // lengths only. The names, bytes and final digest come from the actual tar.
   const paths=tar(["-tzf",archive],2*1024*1024).toString("utf8").split(/\r?\n/).filter(Boolean);

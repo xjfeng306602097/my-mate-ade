@@ -30,8 +30,9 @@ test("SDK release checks bind the delivered tarball to the host code and both ch
     if (dest) writeFileSync(join(dir,dest),content);
   }
   const dist=join(dir,"dist"), archive=join(dist,file);
+  const tarBin = process.platform === "win32" ? join(process.env.SystemRoot || "C:\\Windows", "System32", "tar.exe") : "tar";
   const pack=()=>{
-    execFileSync("tar",["-czf",archive,...Object.keys(entries).map(name=>"package/"+name)],{cwd:dir,windowsHide:true});
+    execFileSync(tarBin,["-czf",archive,...Object.keys(entries).map(name=>"package/"+name)],{cwd:dir,windowsHide:true});
     const hash=sha(readFileSync(archive));
     writeFileSync(archive+".sha256",hash+"  "+file+"\n");
     return hash;
